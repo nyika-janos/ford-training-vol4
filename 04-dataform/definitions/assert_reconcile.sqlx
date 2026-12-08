@@ -1,0 +1,19 @@
+config {
+  type: "assertion",
+  schema: vol.name("inter"),
+  name: vol.name("assert_reconcile")
+}
+
+WITH detail AS (
+  SELECT SUM(total_base_discount) AS total, SUM(eligible_base_discount) AS eligible,
+         COUNT(total_base_discount) AS total_rows, COUNT(eligible_base_discount) AS eligible_rows
+  FROM ${ref(vol.name("dealer_detail"))}
+), t AS (
+  SELECT SUM(base_discount) AS amount, COUNT(*) AS n FROM ${ref(vol.name("total_stage"))}
+), e AS (
+  SELECT SUM(base_discount) AS amount, COUNT(*) AS n FROM ${ref(vol.name("eligible_stage"))}
+)
+SELECT detail.*, t.amount AS expected_total, e.amount AS expected_eligible
+FROM detail CROSS JOIN t CROSS JOIN e
+WHERE total IS DISTINCT FROM t.amount OR eligible IS DISTINCT FROM e.amount
+   OR total_rows != t.n OR eligible_rows != e.n

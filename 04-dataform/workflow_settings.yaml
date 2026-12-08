@@ -1,0 +1,9 @@
+defaultProject: ford-training-430008
+defaultLocation: europe-west4
+defaultDataset: vol4_stage_janos
+defaultAssertionDataset: vol4_stage_janos
+dataformCoreVersion: 3.0.30
+vars:
+  username: janos
+  report_month: "2026-01"
+  input_version: "0000000000000000000000000000000000000000000000000000000000000000"

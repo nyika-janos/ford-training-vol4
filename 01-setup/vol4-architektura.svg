@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="692" viewBox="0 0 1200 692" role="img" aria-labelledby="title desc"><title id="title">A havi riport útja</title><desc id="desc">A Workflows egymás után indítja az import jobot, a Dataform-futást és az export jobot. Az Excelből két havi Parquet készül. A BigQuery RAW, STAGE, INTER és GOLD rétegei után Excel és HTML kerül a bucketbe. Hibás adatellenőrzés megállítja a publikálást.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1 L6 4 L1 7" fill="none" stroke="#30485e" stroke-width="1.8"/></marker><marker id="control" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M2 1 L7 4 L2 7" fill="none" stroke="#426ad1" stroke-width="1.8"/></marker></defs>
+<rect x="0" y="0" width="1200" height="692" rx="0" fill="#f5f8fb" stroke="none"/>
+<rect x="0" y="0" width="1200" height="98" rx="0" fill="#102d48" stroke="none"/>
+<text x="38" y="33" fill="#aed2ee" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5">FORD   /   GCP TRÉNING</text>
+<text x="36" y="75" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" >A havi riport útja</text>
+<text x="1160" y="64" fill="#d7e7f5" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" text-anchor="end" letter-spacing="2">VOL. 4</text>
+<rect x="36" y="122" width="1128" height="80" rx="12" fill="#eaf0ff" stroke="#c6d6f1"/>
+<g transform="translate(58 149)" stroke="#375eb7" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="6" height="6" rx="1"/><rect x="21" y="2" width="6" height="6" rx="1"/><rect x="21" y="16" width="6" height="6" rx="1"/><path d="M9 12h6V5h6M15 12v7h6"/></g>
+<text x="106" y="155" fill="#213d7e" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" >Google Cloud Workflows</text>
+<text x="106" y="180" fill="#3c527b" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" >Indítja és megvárja az egyes lépéseket.</text>
+<text x="1138" y="154" fill="#243f70" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" text-anchor="end">Kézi indítás vagy havi Cloud Scheduler</text>
+<text x="1138" y="178" fill="#425675" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" text-anchor="end">Futási paraméter: report_month</text>
+<path d="M204 203V237" fill="none" stroke="#426ad1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5" marker-end="url(#control)"/>
+<path d="M597 203V237" fill="none" stroke="#426ad1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5" marker-end="url(#control)"/>
+<path d="M996 203V237" fill="none" stroke="#426ad1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5" marker-end="url(#control)"/>
+<rect x="36" y="242" width="332" height="358" rx="15" fill="#fff" stroke="#c8d6e0"/>
+<rect x="55" y="260" width="41" height="38" rx="9" fill="#e4f3f1" stroke="none"/>
+<g transform="translate(60 267)" stroke="#116b6a" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v4h20v-4M16 3v12m-5-5 5 5 5-5"/></g>
+<text x="346" y="284" fill="#526d81" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="end">01</text>
+<text x="57" y="333" fill="#15344a" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" >Havi import</text>
+<text x="57" y="360" fill="#116b6a" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" >Cloud Run Job</text>
+<path d="M57 378H347" stroke="#dce4ec"/>
+<rect x="407" y="242" width="380" height="358" rx="15" fill="#fff" stroke="#c8d6e0"/>
+<rect x="426" y="260" width="41" height="38" rx="9" fill="#e9edfb" stroke="none"/>
+<g transform="translate(431 267)" stroke="#334e9a" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="7" rx="10" ry="3.5"/><path d="M6 7v12c0 5 20 5 20 0V7M6 13c0 5 20 5 20 0"/></g>
+<text x="765" y="284" fill="#526d81" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="end">02</text>
+<text x="428" y="333" fill="#15344a" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" >Adatfeldolgozás</text>
+<text x="428" y="360" fill="#334e9a" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" >Dataform  /  BigQuery</text>
+<path d="M428 378H766" stroke="#dce4ec"/>
+<rect x="826" y="242" width="338" height="358" rx="15" fill="#fff" stroke="#c8d6e0"/>
+<rect x="845" y="260" width="41" height="38" rx="9" fill="#f4eaf6" stroke="none"/>
+<g transform="translate(850 267)" stroke="#7c4c87" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17v4h20v-4M16 15V3m-5 5 5-5 5 5"/></g>
+<text x="1142" y="284" fill="#526d81" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="end">03</text>
+<text x="847" y="333" fill="#15344a" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" >Riportok készítése</text>
+<text x="847" y="360" fill="#7c4c87" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" >Cloud Run Job</text>
+<path d="M847 378H1143" stroke="#dce4ec"/>
+<path d="M369 425H403" fill="none" stroke="#30485e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M788 425H822" fill="none" stroke="#30485e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="57" y="411" fill="#193b50" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" >Excel a GCS-bucketben</text>
+<text x="57" y="437" fill="#40586a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" >Total Sales és Eligible Sales</text>
+<path d="M66 449V472" fill="none" stroke="#8396a3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="57" y="502" fill="#193b50" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" >Két havi Parquet-fájl</text>
+<text x="57" y="529" fill="#40586a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" >Egy-egy fájl munkalaponként.</text>
+<text x="57" y="567" fill="#426478" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" >Eredeti Excel → input/processed/</text>
+<circle cx="431" cy="405" r="4" fill="#5671b9"/>
+<path d="M431 413v32" fill="none" stroke="#ced9ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<text x="445" y="410" fill="#274788" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" >RAW</text>
+<text x="517" y="410" fill="#3b5163" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" >Parquet külső táblákban</text>
+<circle cx="431" cy="453" r="4" fill="#5671b9"/>
+<path d="M431 461v32" fill="none" stroke="#ced9ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<text x="445" y="458" fill="#274788" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" >STAGE</text>
+<text x="517" y="458" fill="#3b5163" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" >Tisztítás és kulcsellenőrzés</text>
+<circle cx="431" cy="501" r="4" fill="#5671b9"/>
+<path d="M431 509v32" fill="none" stroke="#ced9ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<text x="445" y="506" fill="#274788" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" >INTER</text>
+<text x="517" y="506" fill="#3b5163" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" >Párosítás és összegellenőrzés</text>
+<circle cx="431" cy="549" r="4" fill="#5671b9"/>
+<text x="445" y="554" fill="#274788" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" >GOLD</text>
+<text x="517" y="554" fill="#3b5163" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="400" >Havi összesítés és csere</text>
+<text x="848" y="411" fill="#193b50" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" >Excel-munkafüzet</text>
+<text x="848" y="438" fill="#40586a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" >GOLD összesítő és INTER</text>
+<text x="848" y="461" fill="#40586a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" >kereskedői részletező.</text>
+<path d="M848 481H1142" stroke="#dce4ec"/>
+<text x="848" y="513" fill="#193b50" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" >Vezetői HTML-riport</text>
+<text x="848" y="540" fill="#40586a" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" >GOLD mutatók járműtípusonként.</text>
+<text x="848" y="574" fill="#426478" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" >GCS → reports/…/</text>
+<rect x="36" y="618" width="1128" height="45" rx="8" fill="#e9eff3" stroke="none"/>
+<circle cx="57" cy="640" r="4" fill="#9f5639"/>
+<text x="69" y="646" fill="#334d5f" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="600" >Hibás validáció esetén a Gold frissítése és az export kimarad.</text>
+<path d="M804 640h31" fill="none" stroke="#426ad1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5" marker-end="url(#control)"/>
+<text x="845" y="646" fill="#385477" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" >vezérlés</text>
+<path d="M947 640h31" fill="none" stroke="#30485e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="989" y="646" fill="#385477" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="400" >adatút</text>
+</svg>

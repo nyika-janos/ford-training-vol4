@@ -1,0 +1,10 @@
+config {
+  type: "assertion",
+  schema: vol.name("stage"),
+  name: vol.name("assert_total_unique_dealer_vehicle_month")
+}
+
+SELECT report_month, input_version, dealer_code, vehicle_type, COUNT(*) AS row_count
+FROM ${ref(vol.name("total_stage"))}
+GROUP BY report_month, input_version, dealer_code, vehicle_type
+HAVING COUNT(*) > 1

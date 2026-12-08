@@ -1,0 +1,20 @@
+config {
+  type: "table",
+  schema: vol.name("inter"),
+  name: vol.name("dealer_detail"),
+  dependencies: [
+    vol.name("assert_total_unique_dealer_vehicle_month"),
+    vol.name("assert_eligible_unique_dealer_vehicle_month"),
+    vol.name("assert_stage_valid")
+  ]
+}
+
+SELECT report_month, input_version, dealer_code, vehicle_type,
+       t.base_discount AS total_base_discount,
+       e.base_discount AS eligible_base_discount,
+       CASE WHEN t.dealer_code IS NULL THEN 'Eligible only'
+            WHEN e.dealer_code IS NULL THEN 'Total only'
+            ELSE 'Both' END AS match_status
+FROM ${ref(vol.name("total_stage"))} t
+FULL OUTER JOIN ${ref(vol.name("eligible_stage"))} e
+USING (report_month, input_version, dealer_code, vehicle_type)

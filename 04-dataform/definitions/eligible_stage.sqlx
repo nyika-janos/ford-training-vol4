@@ -1,0 +1,10 @@
+config {
+  type: "table",
+  schema: vol.name("stage"),
+  name: vol.name("eligible_stage")
+}
+
+SELECT report_month, input_version, TRIM(dealer_code) AS dealer_code,
+       UPPER(TRIM(vehicle_type)) AS vehicle_type, base_discount
+FROM ${ref(vol.name("eligible_raw"))}
+WHERE report_month = ${vol.month} AND input_version = ${vol.version}

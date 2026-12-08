@@ -1,0 +1,33 @@
+config {
+  type: "operations",
+  schema: vol.name("gold"),
+  name: vol.name("monthly_summary"),
+  hasOutput: true,
+  dependencies: [vol.name("assert_reconcile")]
+}
+
+CREATE TABLE IF NOT EXISTS ${self()} (
+  report_month DATE, input_version STRING, vehicle_type STRING,
+  total_base_discount NUMERIC, eligible_base_discount NUMERIC,
+  dealer_count INT64, unmatched_keys INT64
+) PARTITION BY DATE_TRUNC(report_month, MONTH);
+
+CREATE TEMP TABLE candidate AS
+SELECT report_month, input_version, vehicle_type,
+       SUM(total_base_discount) AS total_base_discount,
+       SUM(eligible_base_discount) AS eligible_base_discount,
+       COUNT(DISTINCT dealer_code) AS dealer_count,
+       COUNTIF(match_status != 'Both') AS unmatched_keys
+FROM ${ref(vol.name("dealer_detail"))}
+WHERE report_month = ${vol.month} AND input_version = ${vol.version}
+GROUP BY report_month, input_version, vehicle_type;
+
+ASSERT (SELECT COUNT(*) > 0 FROM candidate) AS 'Refusing to replace GOLD with an empty month';
+
+BEGIN TRANSACTION;
+DELETE FROM ${self()} WHERE report_month = ${vol.month};
+INSERT INTO ${self()} (report_month, input_version, vehicle_type, total_base_discount,
+                      eligible_base_discount, dealer_count, unmatched_keys)
+SELECT report_month, input_version, vehicle_type, total_base_discount,
+       eligible_base_discount, dealer_count, unmatched_keys FROM candidate;
+COMMIT TRANSACTION;

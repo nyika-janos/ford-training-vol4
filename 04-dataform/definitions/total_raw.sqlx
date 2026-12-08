@@ -1,0 +1,5 @@
+config {
+  type: "declaration",
+  schema: vol.name("raw"),
+  name: vol.name("total_raw")
+}

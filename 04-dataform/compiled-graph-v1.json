@@ -1,0 +1,327 @@
+{
+    "tables": [
+        {
+            "type": "table",
+            "target": {
+                "schema": "vol4_inter_janos",
+                "name": "vol4_dealer_detail_janos",
+                "database": "ford-training-430008"
+            },
+            "query": "\n\nSELECT report_month, input_version, dealer_code, vehicle_type,\n       t.base_discount AS total_base_discount,\n       e.base_discount AS eligible_base_discount,\n       CASE WHEN t.dealer_code IS NULL THEN 'Eligible only'\n            WHEN e.dealer_code IS NULL THEN 'Total only'\n            ELSE 'Both' END AS match_status\nFROM `ford-training-430008.vol4_stage_janos.vol4_total_stage_janos` t\nFULL OUTER JOIN `ford-training-430008.vol4_stage_janos.vol4_eligible_stage_janos` e\nUSING (report_month, input_version, dealer_code, vehicle_type)\n",
+            "disabled": false,
+            "fileName": "definitions/dealer_detail.sqlx",
+            "dependencyTargets": [
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_assert_total_unique_dealer_vehicle_month_janos",
+                    "database": "ford-training-430008"
+                },
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_assert_eligible_unique_dealer_vehicle_month_janos",
+                    "database": "ford-training-430008"
+                },
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_assert_stage_valid_janos",
+                    "database": "ford-training-430008"
+                },
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_total_stage_janos",
+                    "database": "ford-training-430008"
+                },
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_eligible_stage_janos",
+                    "database": "ford-training-430008"
+                }
+            ],
+            "hermeticity": "NON_HERMETIC",
+            "canonicalTarget": {
+                "schema": "vol4_inter_janos",
+                "name": "vol4_dealer_detail_janos",
+                "database": "ford-training-430008"
+            },
+            "enumType": "TABLE"
+        },
+        {
+            "type": "table",
+            "target": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_eligible_stage_janos",
+                "database": "ford-training-430008"
+            },
+            "query": "\n\nSELECT report_month, input_version, TRIM(dealer_code) AS dealer_code,\n       UPPER(TRIM(vehicle_type)) AS vehicle_type, base_discount\nFROM `ford-training-430008.vol4_raw_janos.vol4_eligible_raw_janos`\nWHERE report_month = DATE '2026-01-01' AND input_version = 'a58065c900ccb55ab73dd06526564f0fa626f406e0269795b74fe585ae5a0efb'\n",
+            "disabled": false,
+            "fileName": "definitions/eligible_stage.sqlx",
+            "dependencyTargets": [
+                {
+                    "schema": "vol4_raw_janos",
+                    "name": "vol4_eligible_raw_janos",
+                    "database": "ford-training-430008"
+                }
+            ],
+            "hermeticity": "NON_HERMETIC",
+            "canonicalTarget": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_eligible_stage_janos",
+                "database": "ford-training-430008"
+            },
+            "enumType": "TABLE"
+        },
+        {
+            "type": "table",
+            "target": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_total_stage_janos",
+                "database": "ford-training-430008"
+            },
+            "query": "\n\nSELECT report_month, input_version, TRIM(dealer_code) AS dealer_code,\n       UPPER(TRIM(vehicle_type)) AS vehicle_type, base_discount\nFROM `ford-training-430008.vol4_raw_janos.vol4_total_raw_janos`\nWHERE report_month = DATE '2026-01-01' AND input_version = 'a58065c900ccb55ab73dd06526564f0fa626f406e0269795b74fe585ae5a0efb'\n",
+            "disabled": false,
+            "fileName": "definitions/total_stage.sqlx",
+            "dependencyTargets": [
+                {
+                    "schema": "vol4_raw_janos",
+                    "name": "vol4_total_raw_janos",
+                    "database": "ford-training-430008"
+                }
+            ],
+            "hermeticity": "NON_HERMETIC",
+            "canonicalTarget": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_total_stage_janos",
+                "database": "ford-training-430008"
+            },
+            "enumType": "TABLE"
+        }
+    ],
+    "operations": [
+        {
+            "target": {
+                "schema": "vol4_gold_janos",
+                "name": "vol4_monthly_summary_janos",
+                "database": "ford-training-430008"
+            },
+            "queries": [
+                "\n\nCREATE TABLE IF NOT EXISTS `ford-training-430008.vol4_gold_janos.vol4_monthly_summary_janos` (\n  report_month DATE, input_version STRING, vehicle_type STRING,\n  total_base_discount NUMERIC, eligible_base_discount NUMERIC,\n  dealer_count INT64, unmatched_keys INT64\n) PARTITION BY DATE_TRUNC(report_month, MONTH);\n\nCREATE TEMP TABLE candidate AS\nSELECT report_month, input_version, vehicle_type,\n       SUM(total_base_discount) AS total_base_discount,\n       SUM(eligible_base_discount) AS eligible_base_discount,\n       COUNT(DISTINCT dealer_code) AS dealer_count,\n       COUNTIF(match_status != 'Both') AS unmatched_keys\nFROM `ford-training-430008.vol4_inter_janos.vol4_dealer_detail_janos`\nWHERE report_month = DATE '2026-01-01' AND input_version = 'a58065c900ccb55ab73dd06526564f0fa626f406e0269795b74fe585ae5a0efb'\nGROUP BY report_month, input_version, vehicle_type;\n\nASSERT (SELECT COUNT(*) > 0 FROM candidate) AS 'Refusing to replace GOLD with an empty month';\n\nBEGIN TRANSACTION;\nDELETE FROM `ford-training-430008.vol4_gold_janos.vol4_monthly_summary_janos` WHERE report_month = DATE '2026-01-01';\nINSERT INTO `ford-training-430008.vol4_gold_janos.vol4_monthly_summary_janos` (report_month, input_version, vehicle_type, total_base_discount,\n                      eligible_base_discount, dealer_count, unmatched_keys)\nSELECT report_month, input_version, vehicle_type, total_base_discount,\n       eligible_base_discount, dealer_count, unmatched_keys FROM candidate;\nCOMMIT TRANSACTION;\n"
+            ],
+            "fileName": "definitions/monthly_summary.sqlx",
+            "hasOutput": true,
+            "dependencyTargets": [
+                {
+                    "schema": "vol4_inter_janos",
+                    "name": "vol4_assert_reconcile_janos",
+                    "database": "ford-training-430008"
+                },
+                {
+                    "schema": "vol4_inter_janos",
+                    "name": "vol4_dealer_detail_janos",
+                    "database": "ford-training-430008"
+                }
+            ],
+            "hermeticity": "NON_HERMETIC",
+            "canonicalTarget": {
+                "schema": "vol4_gold_janos",
+                "name": "vol4_monthly_summary_janos",
+                "database": "ford-training-430008"
+            }
+        }
+    ],
+    "assertions": [
+        {
+            "query": "\n\nSELECT report_month, input_version, dealer_code, vehicle_type, COUNT(*) AS row_count\nFROM `ford-training-430008.vol4_stage_janos.vol4_eligible_stage_janos`\nGROUP BY report_month, input_version, dealer_code, vehicle_type\nHAVING COUNT(*) > 1\n",
+            "fileName": "definitions/assert_eligible_unique.sqlx",
+            "target": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_assert_eligible_unique_dealer_vehicle_month_janos",
+                "database": "ford-training-430008"
+            },
+            "dependencyTargets": [
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_eligible_stage_janos",
+                    "database": "ford-training-430008"
+                }
+            ],
+            "canonicalTarget": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_assert_eligible_unique_dealer_vehicle_month_janos",
+                "database": "ford-training-430008"
+            }
+        },
+        {
+            "query": "\n\nWITH detail AS (\n  SELECT SUM(total_base_discount) AS total, SUM(eligible_base_discount) AS eligible,\n         COUNT(total_base_discount) AS total_rows, COUNT(eligible_base_discount) AS eligible_rows\n  FROM `ford-training-430008.vol4_inter_janos.vol4_dealer_detail_janos`\n), t AS (\n  SELECT SUM(base_discount) AS amount, COUNT(*) AS n FROM `ford-training-430008.vol4_stage_janos.vol4_total_stage_janos`\n), e AS (\n  SELECT SUM(base_discount) AS amount, COUNT(*) AS n FROM `ford-training-430008.vol4_stage_janos.vol4_eligible_stage_janos`\n)\nSELECT detail.*, t.amount AS expected_total, e.amount AS expected_eligible\nFROM detail CROSS JOIN t CROSS JOIN e\nWHERE total IS DISTINCT FROM t.amount OR eligible IS DISTINCT FROM e.amount\n   OR total_rows != t.n OR eligible_rows != e.n\n",
+            "fileName": "definitions/assert_reconcile.sqlx",
+            "target": {
+                "schema": "vol4_inter_janos",
+                "name": "vol4_assert_reconcile_janos",
+                "database": "ford-training-430008"
+            },
+            "dependencyTargets": [
+                {
+                    "schema": "vol4_inter_janos",
+                    "name": "vol4_dealer_detail_janos",
+                    "database": "ford-training-430008"
+                },
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_total_stage_janos",
+                    "database": "ford-training-430008"
+                },
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_eligible_stage_janos",
+                    "database": "ford-training-430008"
+                }
+            ],
+            "canonicalTarget": {
+                "schema": "vol4_inter_janos",
+                "name": "vol4_assert_reconcile_janos",
+                "database": "ford-training-430008"
+            }
+        },
+        {
+            "query": "\n\nWITH sources AS (\n  SELECT 'Total Sales' AS source, * FROM `ford-training-430008.vol4_stage_janos.vol4_total_stage_janos`\n  UNION ALL\n  SELECT 'Eligible Sales' AS source, * FROM `ford-training-430008.vol4_stage_janos.vol4_eligible_stage_janos`\n)\nSELECT source, 'Invalid dealer, vehicle type or discount' AS issue\nFROM sources\nWHERE NULLIF(dealer_code, '') IS NULL OR vehicle_type NOT IN ('PC', 'CV')\n   OR vehicle_type IS NULL OR base_discount IS NULL\nUNION ALL\nSELECT required.source, 'Empty source for selected month/version' AS issue\nFROM (\n  SELECT 'Total Sales' AS source\n  UNION ALL\n  SELECT 'Eligible Sales' AS source\n) AS required\nLEFT JOIN (SELECT DISTINCT source FROM sources) AS present\n  ON present.source = required.source\nWHERE present.source IS NULL\n",
+            "fileName": "definitions/assert_stage_valid.sqlx",
+            "target": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_assert_stage_valid_janos",
+                "database": "ford-training-430008"
+            },
+            "dependencyTargets": [
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_total_stage_janos",
+                    "database": "ford-training-430008"
+                },
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_eligible_stage_janos",
+                    "database": "ford-training-430008"
+                }
+            ],
+            "canonicalTarget": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_assert_stage_valid_janos",
+                "database": "ford-training-430008"
+            }
+        },
+        {
+            "query": "\n\nSELECT report_month, input_version, dealer_code, vehicle_type, COUNT(*) AS row_count\nFROM `ford-training-430008.vol4_stage_janos.vol4_total_stage_janos`\nGROUP BY report_month, input_version, dealer_code, vehicle_type\nHAVING COUNT(*) > 1\n",
+            "fileName": "definitions/assert_total_unique.sqlx",
+            "target": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_assert_total_unique_dealer_vehicle_month_janos",
+                "database": "ford-training-430008"
+            },
+            "dependencyTargets": [
+                {
+                    "schema": "vol4_stage_janos",
+                    "name": "vol4_total_stage_janos",
+                    "database": "ford-training-430008"
+                }
+            ],
+            "canonicalTarget": {
+                "schema": "vol4_stage_janos",
+                "name": "vol4_assert_total_unique_dealer_vehicle_month_janos",
+                "database": "ford-training-430008"
+            }
+        }
+    ],
+    "projectConfig": {
+        "warehouse": "bigquery",
+        "defaultSchema": "vol4_stage_janos",
+        "assertionSchema": "vol4_stage_janos",
+        "defaultDatabase": "ford-training-430008",
+        "vars": {
+            "username": "janos",
+            "report_month": "2026-01",
+            "input_version": "a58065c900ccb55ab73dd06526564f0fa626f406e0269795b74fe585ae5a0efb"
+        },
+        "defaultLocation": "europe-west4"
+    },
+    "graphErrors": {},
+    "declarations": [
+        {
+            "target": {
+                "schema": "vol4_raw_janos",
+                "name": "vol4_eligible_raw_janos",
+                "database": "ford-training-430008"
+            },
+            "fileName": "definitions/eligible_raw.sqlx",
+            "canonicalTarget": {
+                "schema": "vol4_raw_janos",
+                "name": "vol4_eligible_raw_janos",
+                "database": "ford-training-430008"
+            }
+        },
+        {
+            "target": {
+                "schema": "vol4_raw_janos",
+                "name": "vol4_total_raw_janos",
+                "database": "ford-training-430008"
+            },
+            "fileName": "definitions/total_raw.sqlx",
+            "canonicalTarget": {
+                "schema": "vol4_raw_janos",
+                "name": "vol4_total_raw_janos",
+                "database": "ford-training-430008"
+            }
+        }
+    ],
+    "dataformCoreVersion": "3.0.30",
+    "targets": [
+        {
+            "schema": "vol4_stage_janos",
+            "name": "vol4_assert_eligible_unique_dealer_vehicle_month_janos",
+            "database": "ford-training-430008"
+        },
+        {
+            "schema": "vol4_inter_janos",
+            "name": "vol4_assert_reconcile_janos",
+            "database": "ford-training-430008"
+        },
+        {
+            "schema": "vol4_stage_janos",
+            "name": "vol4_assert_stage_valid_janos",
+            "database": "ford-training-430008"
+        },
+        {
+            "schema": "vol4_stage_janos",
+            "name": "vol4_assert_total_unique_dealer_vehicle_month_janos",
+            "database": "ford-training-430008"
+        },
+        {
+            "schema": "vol4_inter_janos",
+            "name": "vol4_dealer_detail_janos",
+            "database": "ford-training-430008"
+        },
+        {
+            "schema": "vol4_raw_janos",
+            "name": "vol4_eligible_raw_janos",
+            "database": "ford-training-430008"
+        },
+        {
+            "schema": "vol4_stage_janos",
+            "name": "vol4_eligible_stage_janos",
+            "database": "ford-training-430008"
+        },
+        {
+            "schema": "vol4_gold_janos",
+            "name": "vol4_monthly_summary_janos",
+            "database": "ford-training-430008"
+        },
+        {
+            "schema": "vol4_raw_janos",
+            "name": "vol4_total_raw_janos",
+            "database": "ford-training-430008"
+        },
+        {
+            "schema": "vol4_stage_janos",
+            "name": "vol4_total_stage_janos",
+            "database": "ford-training-430008"
+        }
+    ]
+}
+

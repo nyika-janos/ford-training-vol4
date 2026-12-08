@@ -1,0 +1,266 @@
+main:
+  params: [input]
+  steps:
+    - setup:
+        assign:
+          - project: ${sys.get_env("GOOGLE_CLOUD_PROJECT_ID")}
+          - region: ${sys.get_env("REGION")}
+          - user: ${sys.get_env("TRAINING_USER")}
+          - bucket: ${sys.get_env("BUCKET")}
+          - execution: ${sys.get_env("GOOGLE_CLOUD_WORKFLOW_EXECUTION_ID")}
+          - first_day: ${text.substring(time.format(sys.now()), 0, 7) + "-01T00:00:00Z"}
+          - previous_month: ${text.substring(time.format(time.parse(first_day) - 1), 0, 7)}
+          - month: ${default(map.get(input, "report_month"), previous_month)}
+          - requested: ${default(map.get(input, "input_version"), "")}
+          - repo: ${"projects/" + project + "/locations/" + region + "/repositories/vol4-dataform-" + user}
+          - df: ${"https://dataform.googleapis.com/v1/" + repo}
+          - jobs: ${"projects/" + project + "/locations/" + region + "/jobs/vol4-"}
+          - objects: ${"https://storage.googleapis.com/storage/v1/b/" + bucket + "/o/"}
+    - parameters:
+        switch:
+          - condition: ${not(text.match_regex(month, "^[0-9]{4}-(0[1-9]|1[0-2])$"))}
+            steps:
+              - invalid_month:
+                  raise: "report_month must be YYYY-MM."
+          - condition: ${requested != "" and not(text.match_regex(requested, "^[0-9a-f]{64}$"))}
+            steps:
+              - invalid_version:
+                  raise: "input_version must be a SHA-256 digest."
+    - acquire_lock:
+        try:
+          call: http.post
+          args:
+            url: ${"https://storage.googleapis.com/upload/storage/v1/b/" + bucket + "/o"}
+            auth:
+              type: OAuth2
+            query:
+              uploadType: media
+              name: runs/active.lock
+              ifGenerationMatch: "0"
+            headers:
+              Content-Type: text/plain
+            body: ${execution}
+          result: lock
+        except:
+          as: err
+          steps:
+            - locked:
+                switch:
+                  - condition: ${map.get(err, "code") == 412}
+                    steps:
+                      - busy:
+                          raise: "Another execution owns runs/active.lock. Check its execution ID before retrying."
+            - lock_error:
+                raise: ${err}
+    - execute_import:
+        call: run_job
+        args:
+          name: ${jobs + "import-" + user}
+          month: ${month}
+          version: ${requested}
+          execution: ${execution}
+          objects: ${objects}
+          generation: ${lock.body.generation}
+    - receipt:
+        call: http.get
+        args:
+          url: ${objects + text.url_encode("runs/" + execution + "/import.json")}
+          query:
+            alt: media
+          auth:
+            type: OAuth2
+        result: imported
+    - version:
+        assign:
+          - version: ${imported.body.input_version}
+    - compile:
+        call: http.post
+        args:
+          url: ${df + "/compilationResults"}
+          auth:
+            type: OAuth2
+          body:
+            workspace: ${repo + "/workspaces/vol4-workspace-" + user}
+            codeCompilationConfig:
+              defaultDatabase: ${project}
+              defaultLocation: ${region}
+              vars:
+                username: ${user}
+                report_month: ${month}
+                input_version: ${version}
+        result: compiled
+    - compilation_errors:
+        switch:
+          - condition: ${len(default(map.get(compiled.body, "compilationErrors"), [])) > 0}
+            steps:
+              - release_compile:
+                  call: unlock
+                  args:
+                    objects: ${objects}
+                    generation: ${lock.body.generation}
+              - bad_sqlx:
+                  raise: ${json.encode_to_string(compiled.body.compilationErrors)}
+    - invoke:
+        call: http.post
+        args:
+          url: ${df + "/workflowInvocations"}
+          auth:
+            type: OAuth2
+          body:
+            compilationResult: ${compiled.body.name}
+            invocationConfig:
+              serviceAccount: ${"vol4-df-" + user + "@" + project + ".iam.gserviceaccount.com"}
+        result: invoked
+    - deadline:
+        assign:
+          - until_time: ${sys.now() + 1200}
+          - invocation_url: ${"https://dataform.googleapis.com/v1/" + invoked.body.name}
+    - check_dataform:
+        call: http.get
+        args:
+          url: ${invocation_url}
+          auth:
+            type: OAuth2
+        result: status
+    - decide:
+        switch:
+          - condition: ${status.body.state == "SUCCEEDED"}
+            next: execute_export
+          - condition: ${status.body.state == "FAILED" or status.body.state == "CANCELLED"}
+            next: failure_actions
+          - condition: ${sys.now() > until_time}
+            steps:
+              - dataform_timeout:
+                  raise: ${ "Dataform wait timed out. Check the invocation before releasing the lock. " + invoked.body.name }
+    - wait:
+        call: sys.sleep
+        args:
+          seconds: 10
+        next: check_dataform
+    - failure_actions:
+        call: failed_action
+        args:
+          url: ${invocation_url + ":query"}
+        result: failure
+    - release_failed:
+        call: unlock
+        args:
+          objects: ${objects}
+          generation: ${lock.body.generation}
+    - message:
+        switch:
+          - condition: ${failure.name == "vol4_assert_total_unique_dealer_vehicle_month_" + user}
+            steps:
+              - duplicate_total_key:
+                  raise: '${"Total Sales validation failed for " + month + " (" + version + "). Expected one row per dealer and vehicle type. Inspect " + project + ".vol4_stage_" + user + "." + failure.name + ". Gold was not updated. Excel and HTML reports were not generated. Dataform: " + failure.reason}'
+    - failed:
+        raise: '${"Dataform " + status.body.state + " for " + month + ", action: " + failure.name + ". " + failure.reason + ". Export was not started. " + invoked.body.name}'
+    - execute_export:
+        call: run_job
+        args:
+          name: ${jobs + "export-" + user}
+          month: ${month}
+          version: ${version}
+          execution: ${execution}
+          objects: ${objects}
+          generation: ${lock.body.generation}
+    - release_success:
+        call: unlock
+        args:
+          objects: ${objects}
+          generation: ${lock.body.generation}
+    - finished:
+        return:
+          report_month: ${month}
+          input_version: ${version}
+          source_rows: ${imported.body.rows}
+          dataform_invocation: ${invoked.body.name}
+          report_prefix: ${"gs://" + bucket + "/reports/" + month + "/" + version + "/"}
+
+run_job:
+  params: [name, month, version, execution, objects, generation]
+  steps:
+    - execute:
+        try:
+          call: googleapis.run.v2.projects.locations.jobs.run
+          args:
+            name: ${name}
+            body:
+              overrides:
+                containerOverrides:
+                  - env:
+                      - name: REPORT_MONTH
+                        value: ${month}
+                      - name: INPUT_VERSION
+                        value: ${version}
+                      - name: RUN_ID
+                        value: ${execution}
+            connector_params:
+              timeout: 900
+        except:
+          as: err
+          steps:
+            - terminal_job_failure:
+                switch:
+                  - condition: ${"OperationError" in default(map.get(err, "tags"), [])}
+                    steps:
+                      - release_job_lock:
+                          call: unlock
+                          args:
+                            objects: ${objects}
+                            generation: ${generation}
+            - failed_job:
+                raise: ${err}
+
+unlock:
+  params: [objects, generation]
+  steps:
+    - release:
+        call: http.delete
+        args:
+          url: ${objects + text.url_encode("runs/active.lock")}
+          query:
+            ifGenerationMatch: ${generation}
+          auth:
+            type: OAuth2
+
+failed_action:
+  params: [url]
+  steps:
+    - first:
+        assign:
+          - token: ""
+    - page:
+        call: http.get
+        args:
+          url: ${url}
+          query:
+            pageSize: 50
+            pageToken: ${token}
+          auth:
+            type: OAuth2
+        result: actions
+    - find_error:
+        for:
+          value: action
+          in: ${default(map.get(actions.body, "workflowInvocationActions"), [])}
+          steps:
+            - is_error:
+                switch:
+                  - condition: ${action.state == "FAILED"}
+                    steps:
+                      - action_details:
+                          return:
+                            name: ${action.target.name}
+                            reason: ${action.failureReason}
+    - more:
+        assign:
+          - token: ${default(map.get(actions.body, "nextPageToken"), "")}
+    - iterate:
+        switch:
+          - condition: ${token != ""}
+            next: page
+    - no_action:
+        return:
+          name: unknown
+          reason: No failed action was returned.

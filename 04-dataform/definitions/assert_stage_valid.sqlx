@@ -1,0 +1,25 @@
+config {
+  type: "assertion",
+  schema: vol.name("stage"),
+  name: vol.name("assert_stage_valid")
+}
+
+WITH sources AS (
+  SELECT 'Total Sales' AS source, * FROM ${ref(vol.name("total_stage"))}
+  UNION ALL
+  SELECT 'Eligible Sales' AS source, * FROM ${ref(vol.name("eligible_stage"))}
+)
+SELECT source, 'Invalid dealer, vehicle type or discount' AS issue
+FROM sources
+WHERE NULLIF(dealer_code, '') IS NULL OR vehicle_type NOT IN ('PC', 'CV')
+   OR vehicle_type IS NULL OR base_discount IS NULL
+UNION ALL
+SELECT required.source, 'Empty source for selected month/version' AS issue
+FROM (
+  SELECT 'Total Sales' AS source
+  UNION ALL
+  SELECT 'Eligible Sales' AS source
+) AS required
+LEFT JOIN (SELECT DISTINCT source FROM sources) AS present
+  ON present.source = required.source
+WHERE present.source IS NULL
