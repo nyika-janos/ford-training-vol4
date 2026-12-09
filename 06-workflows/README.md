@@ -2,6 +2,8 @@
 
 **Mit kell tudni az első demóhoz?** A [monthly.yaml](monthly.yaml) egyetlen belépési pontja a `main`. A Workflows UI-ban egy futás egy **execution**, a YAML egy névvel ellátott művelete egy **step**. Egy hónappal indulsz. A workflow megvárja az egyes komponensek tényleges befejezését.
 
+Első olvasáshoz kövesd végig a januári példát a [YAML értelmező útmutatójában](yaml-utmutato.md).
+
 | YAML-lépés | Mit mutass meg? |
 |---|---|
 | `setup`, `parameters`, `acquire_lock` | Az indítási JSON és az aktív futás azonosítója. A userhez egyszerre egy teljes futás tartozhat, mert a STAGE és az INTER munkatáblák. |

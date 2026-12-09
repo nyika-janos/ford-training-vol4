@@ -6,6 +6,10 @@ Egy havi riport útja Excelből két angol kimenetig. A közös tanulóprojektbe
 
 A Workflows átadja a hónapot és megvárja az importot, a Dataform-futást és az exportot. A Scheduler opcionális havi indító. A beépített Dataform repository egy workspace-éből történik a fordítás. A GitHub-repó tartalmazza a bemásolható forrásokat.
 
+## Technikai GCP-architektúra
+
+![A havi riport GCP-architektúrája. A folytonos nyilak az adatok útját, a szaggatott nyilak a vezérlőhívásokat mutatják.](08-prezentacio/vol4-gcp-architektura.svg)
+
 ## Végigjárás
 
 | Sorrend | Gyakorlat | Ellenőrzési pont |
