@@ -24,6 +24,8 @@ DETAIL = {
 
 
 def workbook_bytes(summary, detail, month, version):
+    # A Summary lap a GOLD összesítéseit, a Dealer detail az INTER kereskedői sorait mutatja.
+    # Mindkettőre ráírjuk a hónapot és a fájlverziót, hogy a letöltött riport eredete is látszódjon.
     book = Workbook()
     for title, fields, records in (("Summary", SUMMARY, summary), ("Dealer detail", DETAIL, detail)):
         sheet = book.active if title == "Summary" else book.create_sheet(title)
@@ -54,6 +56,8 @@ def workbook_bytes(summary, detail, month, version):
 
 
 def executive_report(summary, month, version):
+    # A vezetői HTML-ben a hiányzó összeg gondolatjel, a tényleges nulla 0.00.
+    # Az összesítésnél is megőrizzük ezt a különbséget.
     def fmt(amount):
         return "—" if amount is None else f"{amount:,.2f}"
 
@@ -103,6 +107,7 @@ def main():
         bigquery.ScalarQueryParameter("version", "STRING", version),
     ])
 
+    # A két lekérdezés ugyanarra a hónapra és inputverzióra szűr, hogy a részletek az összesítőhöz tartozzanak.
     def read(layer, table, fields, order):
         sql = (f"SELECT {', '.join(fields)} FROM `{project}.vol4_{layer}_{user}.vol4_{table}_{user}` "
                f"WHERE report_month = @month AND input_version = @version ORDER BY {order}")
@@ -110,13 +115,14 @@ def main():
 
     summary = read("gold", "monthly_summary", SUMMARY, "vehicle_type")
     detail = read("inter", "dealer_detail", DETAIL, "dealer_code, vehicle_type")
+    # Mindkét eredmény kell a publikáláshoz. A két riport ugyanazokat a memóriába olvasott GOLD-sorokat használja.
     if not summary or not detail:
         raise ValueError("No matching Gold or Inter data for this month and input version.")
     xlsx = workbook_bytes(summary, detail, month, version)
     report = executive_report(summary, month, version)
     bucket = storage.Client().bucket(os.environ["BUCKET"])
     prefix = f"reports/{month}/{version}/sales_report_{month}"
-    # A retry targets the same pair; the workflow reports success only after both uploads.
+    # Újrafuttatáskor ugyanarra a két verziózott fájlnévre írunk. A job mindkét feltöltés után jelez sikert.
     bucket.blob(prefix + ".xlsx").upload_from_string(
         xlsx, content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     bucket.blob(prefix + ".html").upload_from_string(report, content_type="text/html; charset=utf-8")

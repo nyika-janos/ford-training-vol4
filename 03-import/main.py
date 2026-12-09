@@ -16,6 +16,7 @@ from openpyxl import load_workbook
 LANDING = "input/2026_Sales_Data.xlsx"
 SHEETS = {"Total Sales": "total_sales", "Eligible Sales": "eligible_sales"}
 COLUMNS = ["Year", "Month", "VehicleType", "DealerCode", "Base Discount"]
+# Mindkét munkalap azonos Parquet-sémát kap, így a BigQuery minden hónapban azonos típusokat olvas.
 SCHEMA = pa.schema([
     ("report_month", pa.date32()), ("vehicle_type", pa.string()),
     ("dealer_code", pa.string()), ("base_discount", pa.decimal128(38, 9)),
@@ -35,12 +36,16 @@ def extract_month(content, month, version):
         for title, label in SHEETS.items():
             if title not in workbook.sheetnames:
                 raise ValueError(f"Missing worksheet: {title}")
+            # Név alapján keressük meg az oszlopokat, így a sorrendjük változhat.
+            # Hiányzó vagy ismétlődő fejlécnél itt megáll az import.
             rows = iter(workbook[title].values)
             header = list(next(rows, ()))
             for name in COLUMNS:
                 if header.count(name) != 1:
                     raise ValueError(f"{title}: expected exactly one column named {name!r}.")
             positions = [header.index(name) for name in COLUMNS]
+            # Csak a kért hónap sorai kerülnek a Parquet-be. A kereskedőkód szöveg marad,
+            # a kedvezménynek pedig bele kell férnie a BigQuery NUMERIC típusába.
             selected = []
             for number, row in enumerate(rows, 2):
                 if all(value is None for value in row):
@@ -74,7 +79,7 @@ def create_once(blob, data, mime):
     try:
         blob.upload_from_string(data, content_type=mime, if_generation_match=0)
     except PreconditionFailed:
-        # The content-addressed path already exists after a previous run.
+        # Ezen a verziózott útvonalon már létezik a fájl, így újrafuttatáskor megtarthatjuk.
         pass
 
 
@@ -87,6 +92,7 @@ def main():
     receipt_id = os.getenv("RUN_ID") or os.environ["CLOUD_RUN_EXECUTION"]
     receipt = bucket.blob(f"runs/{receipt_id}/import.json")
     landing = None
+    # Megadott verziónál az archív Excelből ismételjük meg a futást, és ellenőrizzük a lenyomatát.
     if version:
         if not re.fullmatch(r"[0-9a-f]{64}", version):
             raise ValueError("INPUT_VERSION must be a SHA-256 digest.")
@@ -94,6 +100,7 @@ def main():
         if hashlib.sha256(content).hexdigest() != version:
             raise ValueError("Archive content does not match INPUT_VERSION.")
     else:
+        # Új inputnál az Excel tartalmából számoljuk a verziót, hogy később pontosan ezt a fájlt kérhessük vissza.
         landing = bucket.get_blob(LANDING)
         if landing is None:
             raise FileNotFoundError(f"Upload {LANDING} or supply an archived INPUT_VERSION.")
@@ -102,6 +109,7 @@ def main():
         archive = bucket.blob(f"input/processed/{version}/2026_Sales_Data.xlsx")
         create_once(archive, content, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
+    # A két munkalap külön havi Parquet-fájlt kap. A verzió az útvonal része, így a javított input is visszakereshető.
     tables = extract_month(content, month, version)
     counts = {}
     for label, table in tables.items():
@@ -110,8 +118,10 @@ def main():
         pq.write_table(table, buf, compression="snappy")
         create_once(dest, buf.getvalue(), "application/octet-stream")
         counts[label] = table.num_rows
+    # A Workflows ebből az átvételi JSON-ból olvassa ki a tényleges inputverziót és a két sorszámot.
     result = dict(report_month=month, input_version=version, rows=counts)
     receipt.upload_from_string(json.dumps(result), content_type="application/json", if_generation_match=0)
+    # Csak az imént feldolgozott GCS-generációt töröljük, így egy közben feltöltött új Excel megmarad.
     if landing is not None:
         try:
             bucket.blob(LANDING).delete(if_generation_match=landing.generation)
