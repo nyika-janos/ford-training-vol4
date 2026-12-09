@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="930" viewBox="0 0 1000 930" role="img" aria-labelledby="title desc"><title id="title">A januári v1 Dataform-gráfja</title><desc id="desc">Tíz művelet a négy datasetben. A folytonos kék nyíl adatolvasást, a szaggatott barna nyíl sikeres ellenőrzést követelő függőséget jelent.</desc><defs>
+<marker id="read" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#315879"/></marker>
+<marker id="check" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#92501e"/></marker>
+</defs><g font-family="Arial, Helvetica, sans-serif"><rect width="1000" height="930" fill="white"/>
+<rect x="14" y="42" width="972" height="119" rx="14" fill="#edf4f9"/>
+<text x="32" y="68" text-anchor="start" font-size="17" font-weight="700" fill="#17344d">RAW   ·   vol4_raw_janos</text>
+<rect x="14" y="183" width="972" height="287" rx="14" fill="#f0f7fa"/>
+<text x="25" y="209" text-anchor="start" font-size="17" font-weight="700" fill="#17344d">STAGE   ·   vol4_stage_janos</text>
+<rect x="14" y="503" width="972" height="260" rx="14" fill="#edf4f9"/>
+<text x="96" y="529" text-anchor="start" font-size="17" font-weight="700" fill="#17344d">INTER   ·   vol4_inter_janos</text>
+<rect x="14" y="790" width="972" height="127" rx="14" fill="#f0f7fa"/>
+<text x="32" y="816" text-anchor="start" font-size="17" font-weight="700" fill="#17344d">GOLD   ·   vol4_gold_janos</text>
+<path id="read-key" d="M30 22h45" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<text x="87" y="28" text-anchor="start" font-size="17" font-weight="400" fill="#17344d">Adatolvasás</text>
+<path id="check-key" d="M260 22h45" fill="none" stroke="#92501e" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#check)"/>
+<text x="317" y="28" text-anchor="start" font-size="17" font-weight="400" fill="#17344d">Sikeres ellenőrzés szükséges</text>
+<path id="total_raw--total_stage" d="M249 146 V228" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="eligible_raw--eligible_stage" d="M751 146 V228" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="total_stage--assert_total_unique" d="M224 292 V328 H210 V367" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="eligible_stage--assert_eligible_unique" d="M776 292 V328 H790 V367" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="total_stage--assert_stage_valid" d="M290 292 V323 H453 V367" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="eligible_stage--assert_stage_valid" d="M710 292 V323 H547 V367" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="total_stage--dealer_detail" d="M125 259 H68 V568 H375" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="eligible_stage--dealer_detail" d="M875 259 H932 V568 H625" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="total_stage--assert_reconcile" d="M125 274 H47 V709 H375" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="eligible_stage--assert_reconcile" d="M875 274 H953 V709 H625" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="assert_total_unique--dealer_detail" d="M210 431 V483 H440 V548" fill="none" stroke="#92501e" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#check)"/>
+<path id="assert_stage_valid--dealer_detail" d="M500 431 V548" fill="none" stroke="#92501e" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#check)"/>
+<path id="assert_eligible_unique--dealer_detail" d="M790 431 V483 H560 V548" fill="none" stroke="#92501e" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#check)"/>
+<path id="dealer_detail--assert_reconcile" d="M500 612 V677" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="dealer_detail--monthly_summary" d="M624 594 H697 V868 H625" fill="none" stroke="#315879" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#read)"/>
+<path id="assert_reconcile--monthly_summary" d="M500 741 V835" fill="none" stroke="#92501e" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#check)"/>
+<rect x="126" y="84" width="246" height="62" rx="8" fill="#fff" stroke="#7997b0"/>
+<text x="249" y="109" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">total_raw.sqlx</text>
+<text x="249" y="132" text-anchor="middle" font-size="15" font-weight="400" fill="#17344d">Total Sales forrás</text>
+<rect x="628" y="84" width="246" height="62" rx="8" fill="#fff" stroke="#7997b0"/>
+<text x="751" y="109" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">eligible_raw.sqlx</text>
+<text x="751" y="132" text-anchor="middle" font-size="15" font-weight="400" fill="#17344d">Eligible Sales forrás</text>
+<rect x="126" y="230" width="246" height="62" rx="8" fill="#fff" stroke="#7997b0"/>
+<text x="249" y="255" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">total_stage.sqlx</text>
+<text x="249" y="278" text-anchor="middle" font-size="15" font-weight="400" fill="#17344d">Total sorok tisztítása</text>
+<rect x="628" y="230" width="246" height="62" rx="8" fill="#fff" stroke="#7997b0"/>
+<text x="751" y="255" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">eligible_stage.sqlx</text>
+<text x="751" y="278" text-anchor="middle" font-size="15" font-weight="400" fill="#17344d">Eligible sorok tisztítása</text>
+<rect x="87" y="369" width="246" height="62" rx="8" fill="#fff5db" stroke="#a46d2e"/>
+<text x="210" y="394" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">assert_total_unique.sqlx</text>
+<text x="210" y="417" text-anchor="middle" font-size="15" font-weight="400" fill="#17344d">Total kulcsok egyedisége</text>
+<rect x="377" y="369" width="246" height="62" rx="8" fill="#fff5db" stroke="#a46d2e"/>
+<text x="500" y="394" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">assert_stage_valid.sqlx</text>
+<text x="500" y="417" text-anchor="middle" font-size="15" font-weight="400" fill="#17344d">Mezők és források ellenőrzése</text>
+<rect x="667" y="369" width="246" height="62" rx="8" fill="#fff5db" stroke="#a46d2e"/>
+<text x="790" y="394" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">assert_eligible_unique.sqlx</text>
+<text x="790" y="417" text-anchor="middle" font-size="15" font-weight="400" fill="#17344d">Eligible kulcsok egyedisége</text>
+<rect x="377" y="550" width="246" height="62" rx="8" fill="#fff" stroke="#7997b0"/>
+<text x="500" y="575" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">dealer_detail.sqlx</text>
+<text x="500" y="598" text-anchor="middle" font-size="15" font-weight="400" fill="#17344d">A két forrás párosítása</text>
+<rect x="377" y="679" width="246" height="62" rx="8" fill="#fff5db" stroke="#a46d2e"/>
+<text x="500" y="704" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">assert_reconcile.sqlx</text>
+<text x="500" y="727" text-anchor="middle" font-size="13" font-weight="400" fill="#17344d">Darabszámok és összegek egyeztetése</text>
+<rect x="377" y="837" width="246" height="62" rx="8" fill="#fff" stroke="#7997b0"/>
+<text x="500" y="862" text-anchor="middle" font-size="17" font-weight="700" fill="#17344d">monthly_summary.sqlx</text>
+<text x="500" y="885" text-anchor="middle" font-size="15" font-weight="400" fill="#17344d">A havi összesítés cseréje</text>
+</g></svg>

@@ -79,45 +79,7 @@ Alternatívaként kézzel is átmásolhatod a `definitions/`, `includes/` és a 
 
 A januári v1-es Excel paramétereivel készült fordítás 10 csomópontot és 16 közvetlen függőséget tartalmaz. A dobozokban a fájl neve és feladata látszik. A folytonos nyíl a lekérdezett forrástól az olvasó lépéshez vezet. A szaggatott nyíl olyan ellenőrzést jelöl, amelynek sikerülnie kell a következő lépés indulásához. [A Dataform Core 3.0.30 teljes fordítói kimenete](compiled-graph-v1.json)
 
-```mermaid
-flowchart TD
-  subgraph RAW["RAW · vol4_raw_janos"]
-    total_raw["total_raw.sqlx<br/>Total Sales forrás"]
-    eligible_raw["eligible_raw.sqlx<br/>Eligible Sales forrás"]
-  end
-  subgraph STAGE["STAGE · vol4_stage_janos"]
-    total_stage["total_stage.sqlx<br/>Total sorok tisztítása"]
-    eligible_stage["eligible_stage.sqlx<br/>Eligible sorok tisztítása"]
-    assert_total_unique["assert_total_unique.sqlx<br/>Total kulcsok egyedisége"]
-    assert_eligible_unique["assert_eligible_unique.sqlx<br/>Eligible kulcsok egyedisége"]
-    assert_stage_valid["assert_stage_valid.sqlx<br/>Mezők és források ellenőrzése"]
-  end
-  subgraph INTER["INTER · vol4_inter_janos"]
-    dealer_detail["dealer_detail.sqlx<br/>A két forrás párosítása"]
-    assert_reconcile["assert_reconcile.sqlx<br/>Darabszámok és összegek egyeztetése"]
-  end
-  subgraph GOLD["GOLD · vol4_gold_janos"]
-    monthly_summary["monthly_summary.sqlx<br/>A havi összesítés cseréje"]
-  end
-  assert_total_unique -.-> dealer_detail
-  assert_eligible_unique -.-> dealer_detail
-  assert_stage_valid -.-> dealer_detail
-  total_stage --> dealer_detail
-  eligible_stage --> dealer_detail
-  eligible_raw --> eligible_stage
-  total_raw --> total_stage
-  eligible_stage --> assert_eligible_unique
-  dealer_detail --> assert_reconcile
-  total_stage --> assert_reconcile
-  eligible_stage --> assert_reconcile
-  total_stage --> assert_stage_valid
-  eligible_stage --> assert_stage_valid
-  total_stage --> assert_total_unique
-  assert_reconcile -.-> monthly_summary
-  dealer_detail --> monthly_summary
-  classDef check fill:#fff4d6,stroke:#9b6917,color:#382908
-  class assert_total_unique,assert_eligible_unique,assert_stage_valid,assert_reconcile check
-```
+![A Dataform-gráf. A három STAGE-ellenőrzésből szaggatott nyíl vezet a dealer_detail lépéshez.](dataform-graf-v1.svg)
 
 ### Melyik fájlt nyissam meg a demóban?
 
