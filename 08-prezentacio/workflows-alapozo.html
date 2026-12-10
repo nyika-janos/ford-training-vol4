@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ford GCP tréning | Workflows alapozó</title>
+<style>
+:root {
+  color-scheme: light; --ink: #0c2640; --muted: #435c73;
+  --blue: #126356; --line: #cbd9e8; --paper: #f7faff;
+  font: clamp(16px, min(1.48vw, 2.7vh), 26px)/1.45 Inter, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; height: 100dvh; display: grid; grid-template: 3.2rem minmax(0, 1fr) 3.45rem / minmax(0, 1fr); background: var(--paper); color: var(--ink); }
+header, footer { display: flex; padding-inline: clamp(1.15rem, 5vw, 5rem); align-items: center; justify-content: space-between; gap: .8rem; }
+header { background: #092a38; color: #e7f2ff; }
+.header-name { display: flex; align-items: center; gap: .6rem; font-size: .82rem; font-weight: 680; }
+.header-name img { width: 3.2rem; height: auto; }
+#jump { max-width: 53%; color: #fff; background: #092a38; border: 0; font: inherit; font-size: .8rem; }
+main { min-height: 0; }
+.slide { height: 100%; padding: 1.8rem clamp(1.2rem, 7.3vw, 8rem); overflow: auto; display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; }
+.slide[hidden] { display: none; }
+.inner { width: 100%; max-width: 76rem; margin-inline: auto; }
+.eyebrow { color: var(--blue); font-size: .72rem; font-weight: 780; letter-spacing: .13em; text-transform: uppercase; margin: 0 0 .65rem; }
+h1, h2, h3, p, pre { margin: 0; }
+h1, h2, h3 { line-height: 1.08; }
+h1 { font-size: clamp(3.2rem, 7.15vw, 6.8rem); letter-spacing: -.06em; }
+h2 { font-size: clamp(2.15rem, 4.1vw, 3.65rem); letter-spacing: -.05em; }
+h3 { font-size: 1.15rem; letter-spacing: -.022em; }
+p { color: var(--muted); }
+.intro { max-width: 53rem; font-size: 1.15rem; margin-top: .75rem; }
+.content { margin-top: clamp(1.3rem, 4.6vh, 2.3rem); }
+.dark { background: radial-gradient(ellipse at 86% 22%, #14645c, #103d4e 53%, #092a38); color: white; }
+.dark .eyebrow { color: #a7d6ff; }
+.dark p { color: #d3e7fb; }
+.dark .take { background: #193f66; color: #e4f2ff; }
+.cover-flow { display: flex; gap: 1.2rem; align-items: center; color: #def1ff; }
+.cover-flow span { border-top: 2px solid #6cbcff; padding-top: .55rem; font-size: 1.16rem; font-weight: 650; }
+.cover-flow i { color: #8bcaff; font-style: normal; }
+.tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(1.2rem, 3.5vw, 3rem); }
+.tiles article { padding-top: .75rem; border-top: 3px solid #28968a; }
+.tiles p, .pair p { margin-top: .55rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 5vw, 3.7rem); align-items: center; }
+.pair .tiles { grid-auto-flow: row; gap: 1.05rem; }
+.pair h3 + pre { margin-top: .55rem; }
+.chain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; list-style: none; padding: 0; margin: 0; }
+.chain li { position: relative; border: 1px solid #c9daed; background: #e8f2fd; border-radius: .52rem; padding: .85rem; }
+.chain li + li::before { content: "→"; color: var(--blue); position: absolute; top: 50%; left: -1.6rem; transform: translateY(-50%); }
+.chain strong { font-size: 1.08rem; display: block; }
+.chain span { font-size: .87rem; display: block; margin-top: .33rem; color: var(--muted); }
+.take, .outcomes { margin-top: 1.35rem; padding: .65rem .85rem; border-left: 3px solid #28968a; background: #eaf3fb; }
+.outcomes { display: flex; flex-wrap: wrap; gap: .55rem 1.4rem; font-size: .87rem; }
+code { font: .9em ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; }
+pre { background: #102f50; color: #ecf7ff; padding: .9rem 1.1rem; border-radius: .45rem; font-size: .94rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.words { display: grid; grid-template-columns: minmax(5rem, auto) auto; gap: .65rem 1rem; margin: 0; }
+.words dt { color: var(--blue); font-weight: 700; }
+.words dd { margin: 0; color: var(--muted); }
+footer { position: relative; background: #fff; border-top: 1px solid var(--line); }
+.progress { position: absolute; inset: -2px 0 auto; height: 4px; background: #d9e7f6; }
+.progress span { height: 100%; display: block; background: #258c80; }
+.footer-label { font-size: .78rem; color: var(--muted); }
+nav { display: flex; align-items: center; gap: .55rem; }
+nav button { width: 2.15rem; height: 2.15rem; border: 1px solid #c1d5e9; border-radius: 50%; color: var(--ink); background: #eaf3fd; cursor: pointer; font-size: 1.19rem; }
+nav button:disabled { opacity: .35; cursor: default; }
+.counter { min-width: 3.05rem; text-align: center; font: .76rem ui-monospace, monospace; }
+:focus-visible { outline: 3px solid #ed973f; outline-offset: 3px; }
+.notes .inner { max-width: 43rem; }
+.notes .slide { align-content: start; padding-top: 1.75rem; }
+.notes h2 { font-size: clamp(1.65rem, 3.2vw, 2.5rem); }
+.notes .script { margin-top: 1.1rem; display: grid; gap: .85rem; }
+.notes .script p { color: var(--ink); font-size: clamp(18px, 1.8vw, 28px); line-height: 1.58; }
+.notes .sources { margin: 1.1rem 0 0; font-size: .7rem; display: flex; flex-wrap: wrap; gap: .45rem .8rem; }
+.notes a { color: var(--blue); text-underline-offset: .15em; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .slide:not([hidden]) .inner { animation: enter .27s ease-out; }
+  .progress span { transition: width .25s ease-out; }
+}
+@keyframes enter { from { opacity: .45; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media(max-width: 720px) {
+  .slide { align-content: start; }
+  .pair, .chain { grid-template-columns: minmax(0, 1fr); }
+  .tiles { grid-auto-flow: row; }
+  .chain { gap: .75rem; }
+  .chain li + li::before { content: "↓"; top: -.87rem; left: 50%; transform: none; }
+  h1 { font-size: clamp(2.15rem, 12vw, 3.3rem); }
+  .cover-flow { gap: .65rem; flex-wrap: wrap; }
+}
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .92rem; }
+thead { background: #e0edf8; color: #0f375a; }
+th, td { padding: .56rem .77rem; vertical-align: top; border-bottom: 1px solid var(--line); }
+tbody td { color: var(--muted); }
+tbody th { width: 28%; }
+.comparison { font-size: .89rem; }
+.comparison th:first-child { width: 22%; }
+.comparison td { width: 39%; }
+.input-examples { display: grid; gap: .38rem; margin-top: .55rem; }
+.input-examples pre { padding-block: .45rem; }
+.notes .activity { margin-top: 1.05rem; padding: .7rem .95rem; background: #e3f3ee; border-left: 3px solid #2d847a; }
+.notes .activity p { color: var(--ink); margin-top: .28rem; font-size: clamp(16px, 1.4vw, 23px); }
+.notes .activity h3 { font-size: 1rem; color: #165f56; }
+@media(min-width: 721px) {
+  .slide:nth-child(7) .pair { grid-template-columns: minmax(0, 1.34fr) minmax(0, 1fr); }
+}
+@media(max-width: 720px) { .comparison { min-width: 36rem; } }
+
+@media print {
+  body { display: block; height: auto; }
+  header, footer { display: none; }
+  .slide, .slide[hidden] { display: block; min-height: 85vh; overflow: visible; break-after: page; print-color-adjust: exact; }
+  .slide:last-child { break-after: auto; }
+}
+</style>
+</head>
+<body class="deck">
+<header><div class="header-name"><img src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxzdmcKICAgd2lkdGg9IjEwMDAiCiAgIGhlaWdodD0iMzU5LjkxMzgyIgogICB2ZXJzaW9uPSIxLjEiCiAgIHZpZXdCb3g9IjAgMCAyNjQuNTgzMzMgOTUuMjI3MzM5IgogICBpZD0ic3ZnMTYiCiAgIHNvZGlwb2RpOmRvY25hbWU9IkZvcmQuc3ZnIgogICBpbmtzY2FwZTp2ZXJzaW9uPSIxLjIuMiAoNzMyYTAxZGE2MywgMjAyMi0xMi0wOSkiCiAgIHhtbG5zOmlua3NjYXBlPSJodHRwOi8vd3d3Lmlua3NjYXBlLm9yZy9uYW1lc3BhY2VzL2lua3NjYXBlIgogICB4bWxuczpzb2RpcG9kaT0iaHR0cDovL3NvZGlwb2RpLnNvdXJjZWZvcmdlLm5ldC9EVEQvc29kaXBvZGktMC5kdGQiCiAgIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICAgeG1sbnM6c3ZnPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPGRlZnMKICAgICBpZD0iZGVmczIwIiAvPgogIDxzb2RpcG9kaTpuYW1lZHZpZXcKICAgICBpZD0ibmFtZWR2aWV3MTgiCiAgICAgcGFnZWNvbG9yPSIjZmZmZmZmIgogICAgIGJvcmRlcmNvbG9yPSIjMTExMTExIgogICAgIGJvcmRlcm9wYWNpdHk9IjEiCiAgICAgaW5rc2NhcGU6c2hvd3BhZ2VzaGFkb3c9IjAiCiAgICAgaW5rc2NhcGU6cGFnZW9wYWNpdHk9IjAiCiAgICAgaW5rc2NhcGU6cGFnZWNoZWNrZXJib2FyZD0iMSIKICAgICBpbmtzY2FwZTpkZXNrY29sb3I9IiNkMWQxZDEiCiAgICAgc2hvd2dyaWQ9ImZhbHNlIgogICAgIGlua3NjYXBlOnpvb209IjAuNiIKICAgICBpbmtzY2FwZTpjeD0iNDYyLjUiCiAgICAgaW5rc2NhcGU6Y3k9IjE4MCIKICAgICBpbmtzY2FwZTp3aW5kb3ctd2lkdGg9IjEzNjYiCiAgICAgaW5rc2NhcGU6d2luZG93LWhlaWdodD0iNzA1IgogICAgIGlua3NjYXBlOndpbmRvdy14PSItOCIKICAgICBpbmtzY2FwZTp3aW5kb3cteT0iLTgiCiAgICAgaW5rc2NhcGU6d2luZG93LW1heGltaXplZD0iMSIKICAgICBpbmtzY2FwZTpjdXJyZW50LWxheWVyPSJzdmcxNiIgLz4KICA8ZwogICAgIGlkPSJnMjMxNyI+CiAgICA8cGF0aAogICAgICAgZD0iTSAxMzIuMjkxNjcsMCBDIDU5LjE5OTYzNywwIC0xLjk3ODYwNTFlLTQsMjEuMjgyMyAtMS45Nzg2MDUxZS00LDQ3LjYxNDY3MSBjIDAsMjYuMzI0MzcyIDU5LjIwMzgzNDg2MDUxLDQ3LjYxMjY3MiAxMzIuMjkxODY3ODYwNTEsNDcuNjEyNjcyIDczLjA5NzAzLDAgMTMyLjI5MTg2LC0yMS4yODkzIDEzMi4yOTE4NiwtNDcuNjEyNjcyIEMgMjY0LjU4MzUzLDIxLjI4MTMgMjA1LjM4OTcsMCAxMzIuMjkxNjcsMCBaIgogICAgICAgZmlsbD0iIzA2NGE5MyIKICAgICAgIGlkPSJwYXRoMiIKICAgICAgIHN0eWxlPSJmaWxsOiMwMDA5NWI7ZmlsbC1vcGFjaXR5OjE7c3Ryb2tlLXdpZHRoOjEuMDAwMDEiIC8+CiAgICA8cGF0aAogICAgICAgZD0ibSAxMzIuOTYxNjgsOTEuMDUxMjg0IGMgLTcwLjM4NDk5NiwwIC0xMjcuNDQxOCwtMTkuNjYxMjc3IC0xMjcuNDQxOCwtNDMuOTE2NjE5IDAsLTI0LjI1ODM0MiA1Ny4wNTc4MDQsLTQzLjkxODYxOTYgMTI3LjQ0MTgsLTQzLjkxODYxOTYgNzAuMzc3OTksMCAxMjcuNDMxNzksMTkuNjU5Mjc3NiAxMjcuNDMxNzksNDMuOTE4NjE5NiAwLDI0LjI1NDM0MiAtNTcuMDU1OCw0My45MTY2MTkgLTEyNy40MzE3OSw0My45MTY2MTkgeiBtIDAsLTg0LjAzMDE4NSBjIC02Ny45MTE5NjEsMCAtMTIyLjk2MTczNjksMTcuOTU2MjUzIC0xMjIuOTYxNzM2OSw0MC4xMTM1NjYgMCwyMi4xNTgzMTIgNTUuMDQ3Nzc1OSw0MC4xMTY1NjUgMTIyLjk2MTczNjksNDAuMTE2NTY1IDY3LjkxMDk1LDAgMTIyLjk1MTczLC0xNy45NTkyNTMgMTIyLjk1MTczLC00MC4xMTY1NjUgMCwtMjIuMTU3MzEzIC01NS4wNDQ3OCwtNDAuMTEzNTY2IC0xMjIuOTUxNzMsLTQwLjExMzU2NiB6IgogICAgICAgaWQ9InBhdGg2IgogICAgICAgc3R5bGU9ImZpbGw6I2ZmZmZmZjtzdHJva2Utd2lkdGg6MS4wMDAwMSIgLz4KICAgIDxwYXRoCiAgICAgICBpZD0icGF0aDgiCiAgICAgICBzdHlsZT0iZmlsbDojZmZmZmZmO3N0cm9rZS13aWR0aDoxLjAwMDAxIgogICAgICAgZD0ibSA5OS43MTg0MTEsMTQuMTUzMTYyIGMgLTEuODA4NjAyLDAuMDA1NyAtMy42MjY0OTgsMC4wNzYwNyAtNS40NTY1MjIsMC4yMjU4MjcgLTEyLjE1NTE1OSwxLjAxMzAxMyAtMjMuNzI0ODczLDcuNzg5MzQxIC0yMy43NDU4NzMsMTguMDc3NDc2IC0wLjAxMyw1LjIxNzA2OCAzLjczMjgyMyw5LjQ0NDM2NiA5LjUzNjksOS4yNTgzNjMgNi44MjAwODksLTAuMjI5MDAyIDEyLjQxODk1MiwtNS42MzkxNSAxNS4zNDk5OSwtMTIuNDYwMjQgMS4xMTIwMTUsLTIuNTg4MDM0IC0wLjk0NzUyMSwtMy42NjMwMTYgLTEuOTI3NTM0LC0yLjE3Mjk5NyBhIDE3LjI5ODI0NCwxNy4yOTgyNDQgMCAwIDEgLTYuODgyMjc3LDYuMDYxNjU1IGMgLTMuMjA5MDQyLDEuNTU2MDIgLTYuNjM5MTE3LDEuMTM2MTkyIC03LjY3OTEzLC0xLjQ0Mzg0MiAtMS40NjIwMTksLTMuNjQwMDQ3IDEuNTc3MDY0LC05LjA4NjkxOSA4LjUxMjE1NSwtMTEuNjQ5OTUyIDEwLjAxNzEzMSwtMy42NzIwNDggMjAuNDk4MDUsLTEuMjQyOTg4IDMwLjU4MzE5LDAuNjMzMDM3IDAuMTQ0LDAgMC42ODEyLDAuMjk1MDE3IDAuMjA2MTksMC41NDAwMiAtMS44MDYwMywwLjk3NTAxMyAtMy41ODQxMSwxLjc2Nzg4OSAtNi4zNTQxNCw0LjEyNzkxOSAtMS45ODYwMywxLjY4NDAyMyAtNC41ODYwMSwzLjkyNjA2NSAtNi41OTcwMyw2LjM2ODA5NiAtMS45OTYwMiwyLjQwNzAzMiAtMy40MTA4Niw0LjU1MzkyMyAtNS4yODI4ODUsNi45MzM5NTQgLTAuMjYxMDA0LDAuMzQ0MDA1IC0wLjU4MjI2MSwwLjMyODE0NiAtMC41NzgyNjEsMC4zMjgxNDYgLTQuNTYzMDU5LDAuNzYzMDA5IC05LjAzMDA5NSwxLjI3NDE2IC0xMy4xMjAxNDgsNC4wOTAxOTYgLTAuODQ2MDEyLDAuNTc4MDA3IC0xLjIxMzIyNSwxLjYwMzk5NSAtMC43MDAyMTcsMi4zODkwMDUgMC40NjEwMDUsMC42OTYwMDkgMS41MTU0MDIsMC43Njk4ODcgMi4yNDc0MTEsMC4yNDI4NzkgMi41NDEwMzQsLTEuODgyMDI0IDUuMTU3MDk4LC0yLjc2Nzk1OSA4LjE1NzEzNywtMi44NDk5NTkgMC4xMzEwMDIsMC4wMDggMC4xOTM5OTQsMC4wMjkwNCAwLjIzMDk5NCwwLjEwOTAzNyAwLjAyMywwLjA0NSAwLjAwOSwwLjEzOTgwNyAtMC4wNDQ5NiwwLjIwOTgwNyAtNC40OTQwNTksNi4xNzMwODEgLTUuNjE5NDUzLDcuNTY4MTM3IC05LjAwMDQ5OCwxMS4zOTUxODcgLTEuNzI5MDIyLDEuOTY3MDI2IC0zLjQyOTg5LDMuNjI3MjE0IC01LjMyOTkxNSw1LjM1NTIzNyAtNy42NzYxLDcuMDYxMDkyIC0xNS45MzI0NDMsNi45MzkwNTMgLTE4Ljg5NDQ4MiwyLjUxMTk5NSAtMS43NzAwMjMsLTIuNjU3MDM1IC0xLjUzNjczNywtNS40NDYyMzEgLTAuMzc2NzIyLC03Ljc2MDI2MiAxLjQyODAxOSwtMi44MzQwMzcgNC4zMTM3ODEsLTQuOTExMTY3IDYuNzEzODEyLC02LjEyNDE4MyAwLjg5MTAxMSwtMC40NTAwMDYgMS4xNDcyOTQsLTEuNTc4MDMzIDAuMjU1MjgyLC0yLjYwNjA0NiAtMC41NjcwMDcsLTAuNjcwMDA4IC0xLjk0MjIxOCwtMC43ODkwNjcgLTIuOTY2MjMxLC0wLjYwMzA2NSAtMy4xNDQwNDIsMC41NzUwMDggLTYuODU5MjEzLDIuOTI4MzQzIC05LjA1NDI0Miw1Ljc2MDM4MSAtMi40NzQwMzIsMy4xNzgwNCAtMy43MDk4OTgsNy4wMzYxOTEgLTMuMjk0ODk0LDExLjM2NjI0OCAwLjc0NTAxMSw3LjgxMzEwMiA3LjI0MjE1NCwxMi4zMjYyMDQgMTQuNjE4MjUxLDEyLjI3NDIwNCA1Ljg2OTMwNSwtMC4wNDU0IDExLjM5Nzc4MywtMS44MDYyMTcgMTguMDUwMDg4LC04LjQ5MjUxNyA2LjIwMTA4MSwtNi4yMzYwODIgMTEuODUwNTA5LC0xNS41NTExNDQgMTcuMTQwNTgsLTI0LjE4OTI1NyAwLjE2NiwtMC4yNzYwMDQgMC4yODM3OCwtMC40MjM5NjcgMS4wODc3OSwtMC41MjI5NjcgMy4zMTgwNSwtMC40MTEwMDUgOC4yMTc0MywtMC44Nzg4NSAxMS4zNTc0NywtMS4wNTg4NTEgMC42OTgwMSwtMC4wMzggMC44Mzk4MywtMC4wMzAzIDEuMTE5ODMsMC4zMTQ3MSAwLjgxODAxLDEuMDIyMDE0IDIuMDQ2ODEsMS44ODk0MiAzLjAzMDgyLDIuNDE3NDI3IDAuNDgwMDEsMC4yNTgwMDMgMC43MDgyLDAuMzg2NzQxIDEuMDg1MjEsMC4zOTI3NDEgMC40NjUsMC4wMSAwLjgyNjkyLC0wLjIzNzcwOSAxLjA2MDkyLC0wLjQ5OTcxMiAwLjMzMzAxLC0wLjM2MjAwNCAwLjQyNDk1LC0wLjgzNTQ5NyAwLjI0NDk1LC0xLjE0MDUgLTAuMTg4MDEsLTAuMzIwMDA1IC0yLjM3Nzc1LC0xLjUyMTYyNiAtMi40NDI3NSwtMi4wMDc2MzMgLTAuMDQ4LC0wLjMwMzAwNCAwLjI4NjgsLTAuMzc2MjA1IDAuMjg2OCwtMC4zNzYyMDUgMS42MTAwMiwtMC41MDAwMDYgMy4yODQ5OSwtMS41MjkwMzEgNC4zLC0zLjQ1NDA1NyAwLjk5NzAxLC0xLjg5NTAyNSAxLjE1NzkxLC00LjQyNDEyNiAtMC42NjYxMSwtNS44MzAxNDQgLTEuNjAxMDIsLTEuMjM1MDE2IC00LjAyLC0xLjA0MDEyNyAtNS45NTAwMywwLjY3NDg5NSAtMS44ODgwMiwxLjY2NTAyMSAtMi41MTI3NSw0LjA4NzQ1NSAtMi4yNTc3NSw2LjIxMDQ4MyAwLjA0NiwwLjM2ODAwNSAwLjAyNjksMC40OTE4MTggLTAuNDgwMDcsMC41MzM4MTggLTIuOTAyMDQsMC4yMzAwMDMgLTUuNjk4MjIsMC4zMDk4MzggLTguODA4MjYsMC40NzI4NCAtMC4yMDgsMC4wMTUgLTAuMjczOTYsLTAuMTIxMDY1IC0wLjE1Mjk2LC0wLjI2NDA2NyAzLjU4MTA0LC02LjE2MDA4MSA4LjkyNzkyLC0xMC41NDY3NTggMTQuODQyMDEsLTE0Ljg2NjgxNSAwLjM5MiwtMC4yOTEwMDMgMC4yNzIzMSwtMC44NDQzNzYgMC4yNTYzMSwtMS4zMDYzODIgMTAuNjc4MTQsMi4yOTcwMyAyMC45OTc0Nyw2LjU3MjI2OCAzMi4wNzU2MSw2LjQ4MTI2OCA0LjU4MTA3LC0wLjAzNyA4Ljk2Njg1LC0wLjcyNjkyNiAxMy4xNTg5MSwtMy4wMDM5NTUgMy42ODcwNCwtMS45OTEwMjYgNS4xODMyMiwtMy44MzI5MiA1LjI5MzIyLC01Ljc0Njk0NSAwLjA4NiwtMS4zMjMwMTggLTAuODQzMjYsLTIuMTU5MzExIC0yLjE2NjI4LC0xLjg3NDMwNyAtMTEuMTkzMTQsMi41NDYwMzQgLTIxLjg3MTIsMi41MTc5MjcgLTMzLjAwNzMzLDEuMTgzOTA5IC0xMi43MTkxNywtMS41Mjg2NDUgLTI0LjkyNDExLC00LjY3NTU2MyAtMzcuNTg0MzMxLC00LjYzNTkgeiBtIDIyLjM0Mjg1OSwxNy44NTI2ODQgYyAwLjI2MTYsMC4wMTM4NiAwLjUwNjM1LDAuMTAwNzE2IDAuNzA0MzUsMC4yNjg3MTggMC41OTAwMSwwLjQ5OTAwNiAwLjMxMDc1LDEuNzQ0MDM1IC0wLjI4NTI2LDIuNjA2MDQ2IC0wLjY1MTAxLDAuOTUxMDEyIC0xLjc1NTEsMS43NzE5NzMgLTIuNzYyMTEsMS45NzE5NzYgLTAuMjAyLDAuMDM3IC0wLjM3NjkyLC0wLjA0ODk1IC0wLjQ1OTkyLC0wLjQ5MTk2MSBoIC0wLjAwMSBjIC0wLjE2NCwtMS4xNzMwMTYgMC4yMjIyNywtMi43NDM5MTggMS40ODgyOCwtMy44NTA5MzMgMC4zOTYyNiwtMC4zNDY4NzkgMC44Nzk2OCwtMC41MjY5NDIgMS4zMTU2OSwtMC41MDM4NDYgeiBtIDg5Ljg1NDU5LDAuMjI0NzkzIGMgLTIuMDM1MDIsMCAtNC43MDM4OSwwLjAwMzYgLTYuODI0OTEsMC4wMDM2IC0wLjUwNSwwIC0wLjc2NjExLDAuMDYxMDYgLTEuMDA1MTEsMC41MjYwNjcgLTAuNzgyMDEsMS40ODUwMTkgLTEwLjMyMDQyLDE1LjYzODQ5OSAtMTIuMDk2NDQsMTguMzg3NTM1IC0wLjI5ODAxLDAuNDE4MDA2IC0wLjY2MzksMC4zNTk3IC0wLjcwNTksLTAuMTE3MzA1IC0wLjE4LC0xLjYzMjAyMiAtMS42MDMyNCwtMy41MDc5MjcgLTMuODQ2MjgsLTQuNDA1OTQgLTEuNzEwMDIsLTAuNjg3MDA4IC0zLjM4MjA1LC0wLjgxMDkxMyAtNS4xMTkwOCwtMC41ODI5MTEgLTMuMTM3MDMsMC40MTcwMDYgLTUuOTMxNjQsMi4wNTcxMzYgLTguMzg5NjgsMy45MDQxNjEgLTMuNzAzMDQsMi43ODkwMzcgLTYuODk3NTQsNi4zOTk3MDkgLTExLjAyMjYsOS4wNjk3NDQgLTIuMjUyMDMsMS40NTMwMTkgLTUuMzM0OTgsMi43MjA0NjYgLTcuMzk4MDEsMC44MzA0NDEgLTEuODY3MDEsLTEuNzE0MDIyIC0xLjY1NzExLC01LjUyMjEyMyAxLjE5OTkzLC04LjQ2NjE2MiAwLjMwMTAxLC0wLjMwOTAwNCAwLjY2MjEzLC0wLjA1MTE4IDAuNjA1MTMsMC4yMjU4MjYgLTAuMjcsMS4zMzIwMTcgMC4wNjIxLDIuNjU2MzA0IDEuMDgzMTQsMy41ODUzMTYgMS4yNDYwMSwxLjEwNTAxNSAzLjAyOTc5LDEuMjMxMDA0IDQuNTU1OCwwLjQ5Mjk5NCAxLjgwMjAyLC0wLjg4MzAxMSAyLjg2MDM2LC0yLjU5MDM4NiAzLjE3MDM2LC00LjUyODQxMiAwLjQ3NzAxLC0zLjAwNTAzOSAtMS44NjAxMSwtNS42NTU4NjUgLTQuNzgyMTUsLTUuODY3ODY4IC0yLjM3NTAzLC0wLjE2NTAwMyAtNC42NTE4NCwwLjY1MzAxMyAtNi44Njk4NywyLjQ2NzAzNyAtMS4xMTMwMiwwLjkxMzAxMiAtMS43NDYzMSwxLjU4ODk1OSAtMi43MDczMywyLjk0Mjk3NyAtMC4yMzUsMC4zMzQwMDUgLTAuNTk0OTEsMC4zNjc5NDkgLTAuNTgyOTEsLTAuMTI1MDU3IDAuMTExMDEsLTMuODQ3MDUgLTEuNDk3MjgsLTYuMDExODQxIC00LjcxMDMyLC02LjA4Mjg0MiAtMi40OTIwNCwtMC4wNTggLTUuMTU2NjIsMS4yNzk3IC03LjIzMjY0LDIuOTE5NzIzIC0yLjI3NjA0LDEuODEwMDIzIC00LjI2NjA4LDQuMjA4MTE3IC02LjM5OTEsNi40NjIxNDcgLTAuMjY1LDAuMjc4MDA0IC0wLjQ5NzAzLDAuMjY1MTIxIC0wLjU3MTAzLC0wLjI3Mzg4NSAtMC4wNjUsLTIuNTQ5MDM0IC0wLjcxMjI2LC01LjAxODE1IC0xLjkwNDI4LC02Ljc3MTE3MyAtMC40MjEwMSwtMC42MTAwMDggLTEuMzA4MTMsLTAuOTEyMjM1IC0yLjA1NDE0LC0wLjUwMDIyOSAtMC4zNDQsMC4xODcwMDMgLTEuNTQyOCwwLjczMjI5NyAtMi40MTM4MSwxLjQyNzMwNSAtMC40MzMwMSwwLjM1MzAwNSAtMC42MDAzMSwwLjg2Mzc2NCAtMC40MTAzMSwxLjUxODc3MyAxLjE1MDAyLDMuODA3MDQ5IDAuODk3MDEsOC4xMzcxMTYgLTAuNjYzMDEsMTEuNzk1MTYzIC0xLjQzMzAyLDMuMzQ4MDQ0IC00LjIxNzk2LDYuMzcwMzEyIC03LjQ4OTk5LDcuMzkyMzI1IC0yLjE1NjAzLDAuNjc3MDA5IC00LjM5ODE3LDAuMzQ1ODI5IC01Ljc4NTE5LC0xLjU0NzE5NSAtMS45MDUwMiwtMi42MTIwMzUgLTEuMTM0NzgsLTcuMTUzOTQ4IDEuNzAzMjYsLTEwLjkyNjk5OCAyLjUwNzAzLC0zLjMyMDA0MyA2LjEzMDE3LC01LjQzMDI0MiA5Ljc0NzIyLC02Ljc4OTI2IDAuNDI2LC0wLjE2MjAwMyAwLjUxMjc0LC0wLjQzMTYxMiAwLjM5Mjc0LC0wLjc4OTYxNyAtMC4xOTcsLTAuNTkwMDA4IC0wLjUwOTcyLC0xLjM5MDUxMyAtMC42Mzg3MiwtMS43NTc1MTggLTAuMzMxLC0wLjg3MzAxMiAtMS4yNjAxMywtMS4wMTU5NzIgLTIuMzkzMTQsLTAuODkyOTcgLTIuNjI3MDQsMC4zMDMwMDQgLTQuOTk2LDEuMTkzOTggLTcuMzM3MDMsMi40MzQ5OTcgLTYuMTMwMDgsMy4yNTAwNDIgLTkuMjAyMjYsOS41NDAxNjQgLTEwLjU1MDI3LDEyLjkwNjIwOCAtMC42NDgwMSwxLjYxNTAyMSAtMS4yMDI3OCwyLjYyNTE1OSAtMS45MTk3OSwzLjUxOTE3MSAtMC45NjYwMSwxLjIwMzAxNSAtMi4xNzkxMjIsMi4yOTcwNzkgLTQuMzk3MTUxLDQuMjI2MTA0IC0wLjIwMDAwMywwLjE3NzAwMiAtMC4zNDk5MDMsMC41NDU3OTggLTAuMTgxOTAyLDAuODg3ODAzIDAuMjI3MDAzLDAuNDY1MDA2IDEuMzc5ODM3LDIuMDc3MDU0IDEuNzA1ODQyLDIuMjIxMDU2IDAuMzYxMDA1LDAuMTc2MDAyIDAuNzc5NzQ1LC0wLjA2OTY1IDAuOTQ3NzQ3LC0wLjE4OTY1MyAxLjU1MjAxNCwtMS4wNDEwMTQgMy40MDkwODQsLTIuNjkyMTYxIDQuMzE4MDk0LC0zLjgxMjE3NiAwLjMxOCwtMC4zODMwMDQgMC42NDY0NSwtMC4yMjE4MjIgMC44MTU0NSwwLjM2MDE4NiAwLjg0ODAyLDIuOTk2MDM5IDMuMDY4NjUsNS40NDE3MTggNi4xMzk2OSw2LjQ2NDczMSA1LjYyMDA3LDEuODc3MDI1IDExLjQ1MDE2LC0wLjgzOTU5OCAxNS44NTAyMiwtNS41Njg2NjEgMi43OTYwMywtMy4wMDUwNCAzLjgwNTIyLC00LjkzODMyNCA0Ljg3NzIyLC02LjI1MjM0MSAxLjgxNjAzLC0yLjIyOTAyOSA1LjQwMDA3LC03LjIxNDg3NSA5LjY2NzEzLC0xMC40MTU5MTcgMS41NjUwMiwtMS4xODAwMTUgMy40MTgxMiwtMi4wODAxMjQgNC4zNTAxMywtMS40ODMxMTUgMC43NDcwMSwwLjQ4MDAwNiAwLjk4ODE0LDEuNTk0Nzg2IC0wLjIxMTg4LDMuNzU0ODE1IC00LjM1MDA1LDcuODY3MTAzIC0xMC43NTQ0NywxNy4xMTAzMzkgLTExLjkyODQ4LDE5LjM1MzM2OSAtMC4yMTQsMC4zODkwMDUgLTAuMDI3MSwwLjY5NDAxNiAwLjM4Mzk1LDAuNjk0MDE2IDIuMjc3MDMsLTAuMDEgNC41MzUxNiwtMC4wMDUyIDYuNjAyMTksLTAuMDA1MiAwLjM0MywtMC4wMTYgMC40OTgyNSwtMC4xNzA4NTkgMC42NzAyNSwtMC40MTE4NjIgMy4zMzkwNCwtNS4xNzUwNjggNi40ODIwMSwtMTAuMTAyOTI3IDkuODUwMDYsLTE1LjE5NTk5NCAwLjE5LC0wLjMwMDAwNCAwLjM2MywtMC4wNjc0NCAwLjM3LDAuMDYzNTYgMC4wNywxLjE4MTAxNiAwLjM2MjczLDIuNzk4MjIxIDEuMDcwNzQsMy44NjAyMzUgMS4yNzQwMiwxLjk2MjAyNSAzLjA3ODI5LDIuODA0OTIgNS4wODAzMSwyLjgxNzkyIDEuNTkyMDIsMC4wMTggMi4zOTY5NCwtMC4yMjE3ODggNC4xMTM5NywtMC44NTY3OTYgYSAxNC40NzUyMDQsMTQuNDc1MjA0IDAgMCAwIDMuMzgwMTYsLTEuNzk2Mjc2IGMgMC41MDMwMSwtMC4zNDUwMDQgMC41OTA3NSwwLjIzMzQ2IDAuNTc3NzUsMC4zMjI0NjIgLTAuNzcyMDEsNC4xMDkwNTQgMC4xODIxNSw4Ljk3NjcgNC4zMDYyLDEwLjk5NTcyNyA0LjkzNjA2LDIuNDEwMDMyIDEwLjM1ODIzLC0wLjk3NjgyOCAxMy40NzgyNywtNC4wMzM4NjggMC4zMDUwMSwtMC4yOTUwMDQgMC42MzQwNywtMC4yNjQwMDUgMC42NjUwNywwLjM3MDAwNCAwLjA2NiwxLjE2ODAxNSAwLjU5ODA1LDIuNTUzMjkxIDEuNTc0MDcsMy41MjMzMDQgMi42MTQwMywyLjU5ODAzNCA3Ljg5MDIsMS41Njg3NjIgMTMuMTg1MjYsLTIuNDkwMjkxIDMuNDAwMDUsLTIuNTk3MDM0IDYuOTU2OSwtNi4yNjc4OTkgMTAuMTY5OTQsLTEwLjE1NDk1MSAwLjExOTAxLC0wLjE1MDAwMSAwLjIwNzc5LC0wLjM5MzE2NyAtMC4wMjIyLC0wLjYzNzE3MSAtMC40OSwtMC41MDcwMDYgLTEuMTk3NTgsLTEuMDg3MjcgLTEuNjgyNTksLTEuNTM0Mjc1IC0wLjIyMSwtMC4xODYwMDMgLTAuNTQ2MjksLTAuMTMyNzM0IC0wLjczMzI5LDAuMDA4MyAtMy4yOTMwNSwzLjEwMTA0MSAtNi4yNTY5OSw2LjYzODIxNSAtMTAuNTQzMDQsOS41NjMyNTUgLTEuNDQ1MDIsMC45OTgwMTMgLTMuNzQ3MTMsMS44MDQwOCAtNC43ODIxNSwwLjQxODA2MiAtMC40MDMsLTAuNTM4MDA3IC0wLjM1NjY5LC0xLjI4MzMxOCAwLjA0MDMsLTIuMjYwMzMgMS4yNTEwMiwtMy4wODYwNDEgMjEuMDMwMDMsLTMyLjkwNDQ0NSAyMi4wNTYwNSwtMzQuNjYwNDY4IGwgMC4wMDIsLTAuMDAyMSBjIDAuMTc2LC0wLjMwNjAwNCAtMC4wMSwtMC41Mjk2ODQgLTAuMzk5OTgsLTAuNTI5Njg0IHogbSAtMjcuNzE0NjMsMTguNjQxNzgzIGMgMC41MTc4OSwtMC4wMDQ1IDEuMDAyOCwwLjA5NDE5IDEuNDQ0MzYsMC4zMDQzNzUgMi40MzYwMywxLjE1MTAxNSAxLjY1Nzk3LDMuOTQ0MDczIDAuNTY4OTYsNi4xMzcxMDIgYSAwLjU4NzAwODI4LDAuNTg3MDA4MjggMCAwIDAgLTAuMDQzOSwwLjQ1MjE3IGMgMC4wNCwwLjIyODAwMyAwLjMzOTU3LDAuNDQ4OTcxIDAuNjM0NTgsMC41NTM5NzIgMC4xMDMsMC4wMzggMC4xNjE0NSwwLjExMTkxNCAwLjA0NDUsMC4zNTE5MTcgLTAuODQyMDIsMS43ODUwMjMgLTEuNjE0MDksMi44MTQwNjEgLTIuNjY5MSw0LjM2NDA4MSAtMC45NjgsMS40MzMwMTkgLTIuMDYwMjcsMi41NTAxMjcgLTMuMzg0MjksMy42MjYxNDEgLTEuOTk1MDMsMS42MzUwMjEgLTQuNzY0ODUsMy40MTM5NzEgLTcuMDU0ODgsMi4yMTc5NTYgLTEuMDE4MDEsLTAuNTI0MDA3IC0xLjQ1NzEyLC0xLjkzMzIyMSAtMS40MzcxMiwtMy4wNzQyMzYgMC4wNTMsLTMuMjEwMDQyIDEuNDkwMTcsLTYuNTA0MDE0IDQuMTUyMjEsLTkuNzQyMDU1IDIuNjM3NDEsLTMuMjE0MjkzIDUuNTAwNiwtNS4xNzE3MSA3Ljc0NDc1LC01LjE5MTQyMyB6IiAvPgogIDwvZz4KPC9zdmc+Cg==" alt="Ford">Workflows alapozó</div><select id="jump" aria-label="Ugrás a kiválasztott diára"></select></header>
+<main><section class="slide dark" aria-label="Google Cloud Workflows" data-title="Google Cloud Workflows"><div class="inner"><p class="eyebrow">Alapozó / Első óra</p><h1>Google Cloud Workflows</h1><p class="intro">Folyamatok vezérlése API-hívásokkal, feltételekkel és várakozással</p><div class="content"><div class="cover-flow"><span>Alapfogalmak</span><i aria-hidden="true">→</i><span>Két példa</span><i aria-hidden="true">→</i><span>Workflows vagy Airflow?</span></div></div></div></section>
+<section class="slide" aria-label="Mit csinál az orchestrator?" data-title="Mit csinál az orchestrator?" hidden><div class="inner"><p class="eyebrow">Alapfogalmak</p><h2>Mit csinál az orchestrator?</h2><p class="intro">Elindítja a lépéseket, továbbadja az eredményüket, és eldönti, hogyan folytatódjon a folyamat.</p><div class="content"><ol class="chain"><li><strong>Indítás</strong><span>Például egy feldolgozó job meghívása</span></li><li><strong>Döntés</strong><span>Siker, folyamatban lévő művelet vagy hiba</span></li><li><strong>Folytatás</strong><span>Következő job, értesítés vagy leállás</span></li></ol><p class="take">A fájl Cloud Storage-ban maradhat. A Workflows a fájl útvonalát adja át a feldolgozónak.</p></div></div></section>
+<section class="slide" aria-label="Definíció, futás, lépés" data-title="Definíció, futás, lépés" hidden><div class="inner"><p class="eyebrow">Alapfogalmak</p><h2>Definíció, futás, lépés</h2><p class="intro">Egy telepített definícióból több, egymástól különálló futás indulhat.</p><div class="content"><div class="tiles"><article><h3>Workflow</h3><p>A telepített definíció. A <code>deploy</code> létrehozza vagy frissíti.</p></article><article><h3>Execution</h3><p>Egy konkrét futás azonosítóval, bemenettel és állapottal.</p></article><article><h3>Step</h3><p>Névvel ellátott művelet a definícióban, például <code>run_import</code>.</p></article></div><p class="take">Ugyanaz a definíció kétszer indítva két executiont eredményez.</p></div></div></section>
+<section class="slide" aria-label="Mitől indul el egy futás?" data-title="Mitől indul el egy futás?" hidden><div class="inner"><p class="eyebrow">Futtatás</p><h2>Mitől indul el egy futás?</h2><p class="intro">Kézi hívás, időzítés vagy esemény is indíthat Workflows executiont.</p><div class="content"><div class="tiles"><article><h3>Kézi vagy API-hívás</h3><p>Konzol, <code>gcloud</code> vagy alkalmazás. Az indító adhat JSON-bemenetet.</p></article><article><h3>Időzítés</h3><p>Cloud Scheduler hívja a Workflows API-t, például minden hétfőn.</p></article><article><h3>Esemény</h3><p>Eventarc adja át például egy Cloud Storage-feltöltés eseményét.</p></article></div><p class="take">Példa futási bemenetre <code>{"report_month":"2026-01"}</code></p></div></div></section>
+<section class="slide" aria-label="A YAML négy alapfogalma" data-title="A YAML négy alapfogalma" hidden><div class="inner"><p class="eyebrow">Futtatás</p><h2>A YAML négy alapfogalma</h2><p class="intro">Minden futás a main belépési ponton kezdődik.</p><div class="content"><div class="pair"><div><pre><code>main:
+  params: [input]
+  steps:
+    - setup:
+        assign:
+          - name: ${input.name}
+    - done:
+        return: ${&quot;Szia, &quot; + name}</code></pre></div><div><dl class="words"><dt><code>params</code></dt><dd>A bemenet neve</dd><dt><code>steps</code></dt><dd>A lépések listája</dd><dt><code>assign</code></dt><dd>Változó értékadása</dd><dt><code>return</code></dt><dd>A futás eredménye</dd></dl><p>A <code>${…}</code> tartalmát a Workflows futás közben értékeli ki.</p></div></div></div></div></section>
+<section class="slide" aria-label="Példa 1 · Mi legyen a kéréssel?" data-title="Példa 1 · Mi legyen a kéréssel?" hidden><div class="inner"><p class="eyebrow">Feltételes lépés</p><h2>Példa 1 · Mi legyen a kéréssel?</h2><p class="intro">100 egység felett ellenőrzésre küldjük a kérést. Egyébként elfogadjuk.</p><div class="content"><div class="pair"><div><pre><code>main:
+  params: [input]
+  steps:
+    - route:
+        switch:
+          - condition: ${input.amount &gt; 100}
+            next: review
+    - accept:
+        return: &quot;Accepted&quot;
+    - review:
+        return: &quot;Needs review&quot;</code></pre></div><div><h3>Mi lesz a visszatérési érték?</h3><div class="input-examples"><pre><code>{&quot;amount&quot;: 80}</code></pre><pre><code>{&quot;amount&quot;: 100}</code></pre><pre><code>{&quot;amount&quot;: 125}</code></pre></div><p>A <code>switch</code> a <code>next</code> segítségével a megnevezett lépésre ugorhat.</p></div></div></div></div></section>
+<section class="slide" aria-label="Hogyan hívunk más szolgáltatást?" data-title="Hogyan hívunk más szolgáltatást?" hidden><div class="inner"><p class="eyebrow">Szolgáltatások összekötése</p><h2>Hogyan hívunk más szolgáltatást?</h2><p class="intro">A call megnevezi a műveletet, az args adja a paramétereket, a result tárolhatja a választ.</p><div class="content"><div class="pair"><div><pre><code>- run_job:
+    call: googleapis.run.v2.projects.locations.jobs.run
+    args:
+      name: ${job_name}
+    result: execution</code></pre></div><div><div class="tiles"><article><h3>Connector</h3><p>Előre definiált művelet támogatott Google Cloud API-khoz.</p></article><article><h3>HTTP-hívás</h3><p>Saját vagy külső API meghívása például <code>http.get</code> vagy <code>http.post</code> segítségével.</p></article></div></div></div><p class="take">A <code>job_name</code> a már létrehozott Cloud Run job teljes erőforrásneve.</p></div></div></section>
+<section class="slide" aria-label="Honnan tudjuk, hogy elkészült?" data-title="Honnan tudjuk, hogy elkészült?" hidden><div class="inner"><p class="eyebrow">Szolgáltatások összekötése</p><h2>Honnan tudjuk, hogy elkészült?</h2><p class="intro">A szolgáltatás válaszától függ, hogyan várunk a feldolgozás végére.</p><div class="content"><div class="tiles"><article><h3>Connector várakozása</h3><p>Hosszú Google Cloud-műveletnél a connector megvárhatja a végeredményt.</p></article><article><h3>Állapot lekérdezése</h3><p>Lekérjük az állapotot. Ha még fut, várunk, majd újra rákérdezünk.</p></article><article><h3>Callback</h3><p>A workflow vár egy végpontra érkező jelzésre, például egy jóváhagyásra.</p></article></div><p class="take">Minden várakozásnál legyen meghatározott időkorlát és hibakezelési ág.</p></div></div></section>
+<section class="slide" aria-label="Sorrend, elágazás és párhuzamosság" data-title="Sorrend, elágazás és párhuzamosság" hidden><div class="inner"><p class="eyebrow">Folyamatvezérlés</p><h2>Sorrend, elágazás és párhuzamosság</h2><p class="intro">A lépések közötti függőség mutatja meg, mi futhat egyszerre.</p><div class="content"><div class="tiles"><article><h3>Sorrend</h3><p>Egy lekérdezést követ a belőle készülő riport.</p></article><article><h3>Elágazás</h3><p>Ha a bemeneti fájl üres, értesítünk. Ha van adat, elindul a feldolgozás.</p></article><article><h3>Párhuzamosság</h3><p>Két független API-hívás indulhat együtt. A közös összesítés megvárja mindkettőt.</p></article></div></div></div></section>
+<section class="slide" aria-label="Melyik hibát érdemes újrapróbálni?" data-title="Melyik hibát érdemes újrapróbálni?" hidden><div class="inner"><p class="eyebrow">Folyamatvezérlés</p><h2>Melyik hibát érdemes újrapróbálni?</h2><p class="intro">A try, az except és a retry segítségével külön kezelhetők a különböző hibák.</p><div class="content"><div class="table-wrap"><table class=""><thead><tr><th scope="col">Eset</th><th scope="col">Tipikus reakció</th></tr></thead><tbody><tr><th scope="row">Átmeneti szolgáltatáshiba</th><td>Korlátozott retry, növekvő várakozással, ha a művelet biztonságosan ismételhető.</td></tr><tr><th scope="row">Hibás üzleti adat</th><td>Megállás és ellenőrizhető hibaüzenet. Javított bemenettel indulhat új futás.</td></tr><tr><th scope="row">Hiányzó jogosultság</th><td>A hibás hívás és a futtatófiók azonosítása, majd a szükséges IAM-jog ellenőrzése.</td></tr></tbody></table></div><p class="take">Biztonságosan ismételhető műveletnél ugyanaz a kérés ugyanazt a végállapotot eredményezi.</p></div></div></section>
+<section class="slide" aria-label="Példa 2 · Beérkezik egy CSV" data-title="Példa 2 · Beérkezik egy CSV" hidden><div class="inner"><p class="eyebrow">Eseményvezérelt folyamat</p><h2>Példa 2 · Beérkezik egy CSV</h2><p class="intro">A feltöltés indítja a futást. A feldolgozó csak a fájl helyét kapja meg.</p><div class="content"><ol class="chain"><li><strong>Cloud Storage + Eventarc</strong><span>Új objektum keletkezik. Az esemény átadja a helyét.</span></li><li><strong>Workflows</strong><span>Átadja a bucketet és az objektumnevét a jobnak, majd megvárja az eredményt.</span></li><li><strong>Cloud Run job</strong><span>Beolvassa, ellenőrzi és feldolgozza a fájlt.</span></li></ol><div class="outcomes"><span>Siker → eredményútvonal</span><span>Hiba → futási hibaüzenet</span></div></div></div></section>
+<section class="slide" aria-label="Gyakorlat · Kétszer érkezik ugyanaz az esemény" data-title="Gyakorlat · Kétszer érkezik ugyanaz az esemény" hidden><div class="inner"><p class="eyebrow">Eseményvezérelt folyamat</p><h2>Gyakorlat · Kétszer érkezik ugyanaz az esemény</h2><p class="intro">A feladat az, hogy egy fájlpéldány feldolgozása egyetlen üzleti eredményt hozzon létre.</p><div class="content"><div class="tiles"><article><h3>1. eset</h3><p>Két futás ugyanazt a bucketet, objektumnevet és generációszámot kapja.</p></article><article><h3>2. eset</h3><p>Ugyanarra a névre javított fájl kerül. A generációszám új.</p></article></div><p class="take">Mit vennél fel az ismétlés ellenőrzéséhez használt kulcsba?</p></div></div></section>
+<section class="slide" aria-label="Melyik fiók milyen jogot kap?" data-title="Melyik fiók milyen jogot kap?" hidden><div class="inner"><p class="eyebrow">Üzemeltetés</p><h2>Melyik fiók milyen jogot kap?</h2><p class="intro">Az indító, a workflow és a feldolgozó külön identitással működhet.</p><div class="content"><div class="tiles"><article><h3>Indító</h3><p>Jogosult létrehozni egy Workflows executiont.</p></article><article><h3>Workflows futtatófiók</h3><p>Jogosult meghívni a Cloud Run jobot vagy a cél API-t.</p></article><article><h3>Feldolgozó futtatófiók</h3><p>Jogosult olvasni a CSV-bucketből és írni a szükséges kimenetet.</p></article></div><p class="take">403 esetén a hibás hívást végző identitást keresd meg először.</p></div></div></section>
+<section class="slide" aria-label="Hol keressük a hiba okát?" data-title="Hol keressük a hiba okát?" hidden><div class="inner"><p class="eyebrow">Üzemeltetés</p><h2>Hol keressük a hiba okát?</h2><p class="intro">A Workflows futási nézete és a hívott szolgáltatás naplója más kérdésre válaszol.</p><div class="content"><ol class="chain"><li><strong>Execution</strong><span>A futás állapota és a hibás lépés neve</span></li><li><strong>Szolgáltatáshívás</strong><span>A kérés eredménye és a kapcsolódó futásazonosító</span></li><li><strong>Cloud Logging</strong><span>A job konkrét hibaüzenete és az érintett adat</span></li></ol><p class="take">A Workflows díjazásában a végrehajtott lépések számítanak. A meghívott szolgáltatásoknak saját díjazásuk van.</p></div></div></section>
+<section class="slide" aria-label="Workflows vagy Airflow?" data-title="Workflows vagy Airflow?" hidden><div class="inner"><p class="eyebrow">Eszközválasztás</p><h2>Workflows vagy Airflow?</h2><p class="intro">Mindkettő folyamatokat vezérel. A választásnál a workload és az üzemeltetés számít.</p><div class="content"><div class="table-wrap"><table class="comparison"><thead><tr><th scope="col">Szempont</th><th scope="col">Google Cloud Workflows</th><th scope="col">Apache Airflow</th></tr></thead><tbody><tr><th scope="row">Definíció</th><td>YAML vagy JSON. Névre szóló lépések, elágazások és API-hívások.</td><td>Pythonban definiált DAG. Taskok és köztük lévő függőségek.</td></tr><tr><th scope="row">Erősség</th><td>Google Cloud és HTTP API-k összekötése. Várakozás callbackre is.</td><td>Ütemezett adatfolyamok, taskonkénti követés, beépített backfill.</td></tr><tr><th scope="row">Amivel számolni kell</th><td>A feldolgozó kód külön szolgáltatásban fut. Múltbeli időszakokra saját indítási logika kell.</td><td>Airflow-környezet és csomagok kezelése. A menedzselt GCP-s változatnak is van környezetköltsége.</td></tr><tr><th scope="row">Jó példa</th><td>Feltöltés után job indítása, ellenőrzés és értesítés.</td><td>Napi betöltések, függő táblák és tíz hiányzó nap visszatöltése.</td></tr></tbody></table></div></div></div></section>
+<section class="slide dark" aria-label="Melyiket választanád?" data-title="Melyiket választanád?" hidden><div class="inner"><p class="eyebrow">Közös döntés és kérdések</p><h2>Melyiket választanád?</h2><p class="intro">A választást a sorrend, a kiváltó esemény és az ismétlés módja alapján indokoljuk.</p><div class="content"><div class="tiles"><article><h3>A · Új fájl</h3><p>Egy feltöltés indít két Cloud Run jobot. A második az első sikerétől függ.</p></article><article><h3>B · Napi adattárház</h3><p>Sok egymásra épülő betöltés fut naponta. Időnként napok adatait kell pótolni.</p></article></div><p class="take">A gyakorlati részben ugyanezeket a döntéseket kereshetjük meg egy havi riportban.</p></div></div></section></main>
+<footer><div class="progress" role="progressbar" aria-label="Haladás" aria-valuemin="1"><span></span></div><div class="footer-label">Ford GCP tréning</div>
+<nav aria-label="Lapozás"><button id="previous" type="button" aria-label="Előző dia">←</button><span class="counter" aria-live="polite"></span><button id="next" type="button" aria-label="Következő dia">→</button></nav>
+</footer>
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+const jump = document.querySelector('#jump');
+const previous = document.querySelector('#previous');
+const next = document.querySelector('#next');
+const counter = document.querySelector('.counter');
+const progress = document.querySelector('.progress');
+slides.forEach((slide, i) => jump.add(new Option((i + 1) + '. ' + slide.dataset.title, i)));
+progress.setAttribute('aria-valuemax', slides.length);
+let current = 0;
+function show(index) {
+  current = Math.max(0, Math.min(slides.length - 1, index));
+  slides.forEach((slide, i) => { slide.hidden = i !== current; });
+  slides[current].scrollTop = 0;
+  jump.value = current;
+  counter.textContent = (current + 1) + ' / ' + slides.length;
+  progress.setAttribute('aria-valuenow', current + 1);
+  progress.firstElementChild.style.width = 100 * (current + 1) / slides.length + '%';
+  previous.disabled = current === 0;
+  next.disabled = current === slides.length - 1;
+  history.replaceState(null, '', '#dia-' + (current + 1));
+}
+function restore() {
+  const match = location.hash.match(/^#dia-([0-9]+)$/);
+  show(match ? Number(match[1]) - 1 : 0);
+}
+previous.addEventListener('click', () => show(current - 1));
+next.addEventListener('click', () => show(current + 1));
+jump.addEventListener('change', () => show(Number(jump.value)));
+window.addEventListener('hashchange', restore);
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.target.closest('select, input, textarea')) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    show(current + (event.key === 'ArrowLeft' ? -1 : 1));
+  }
+});
+restore();
+</script>
+</body>
+</html>
