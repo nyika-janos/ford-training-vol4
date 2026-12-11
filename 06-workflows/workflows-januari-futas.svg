@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1376" height="1640" viewBox="0 0 1376 1640" role="img" aria-labelledby="title description">
+<title id="title">Egy januári Workflows-futás lépésről lépésre</title>
+<desc id="description">Három sávban mutatja a Workflows vezérlését, a Cloud Run és Dataform feldolgozását, valamint a GCS-objektumokat. A Workflows a saját execution ID-ját adja át RUN_ID-ként. Az importer erre az útvonalra írja az import.json fájlt. A Workflows a visszaolvasott SHA-256 fájlverziót adja át a Dataformnak és az export jobnak.</desc>
+<defs>
+<marker id="call" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L10 6L1 11Z" fill="#2260a9"/></marker>
+<marker id="data" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L10 6L1 11Z" fill="#097568"/></marker>
+<marker id="fail" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L10 6L1 11Z" fill="#9b3f36"/></marker>
+</defs>
+<rect x="0" y="0" width="1376" height="1640" rx="0" fill="#f3f7fb" stroke="none"/>
+<rect x="0" y="0" width="1376" height="147" rx="0" fill="#0a2847" stroke="none"/>
+<text x="34" y="35" font-family="Inter,Arial,sans-serif" font-size="15" fill="#a8c9ea" font-weight="700" text-anchor="start">FORD GCP TRÉNING  /  WORKFLOWS</text>
+<text x="34" y="83" font-family="Inter,Arial,sans-serif" font-size="40" fill="#ffffff" font-weight="720" text-anchor="start">Egy januári futás lépésről lépésre</text>
+<text x="35" y="119" font-family="Inter,Arial,sans-serif" font-size="20" fill="#c7daee" font-weight="400" text-anchor="start">A beérkező Exceltől az Excel- és HTML-riportig</text>
+<path d="M947 58h43" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<text x="1003" y="64" font-family="Inter,Arial,sans-serif" font-size="16" fill="#e1effc" font-weight="400" text-anchor="start">Hívás vagy továbblépés</text>
+<path d="M947 94h43" fill="none" stroke="#097568" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="1003" y="100" font-family="Inter,Arial,sans-serif" font-size="16" fill="#e1effc" font-weight="400" text-anchor="start">Adat, fájl vagy válasz</text>
+<rect x="33" y="166" width="390" height="1397" rx="18" fill="#eaf1f9" stroke="none"/>
+<text x="51" y="200" font-family="Inter,Arial,sans-serif" font-size="16" fill="#2260a9" font-weight="720" text-anchor="start">WORKFLOWS</text>
+<rect x="481" y="166" width="390" height="1397" rx="18" fill="#eaf1f9" stroke="none"/>
+<text x="499" y="200" font-family="Inter,Arial,sans-serif" font-size="16" fill="#2260a9" font-weight="720" text-anchor="start">CLOUD RUN  /  DATAFORM  /  BIGQUERY</text>
+<rect x="931" y="166" width="410" height="1397" rx="18" fill="#e7f2ef" stroke="none"/>
+<text x="949" y="200" font-family="Inter,Arial,sans-serif" font-size="16" fill="#097568" font-weight="720" text-anchor="start">CLOUD STORAGE</text>
+<rect x="44" y="225" width="368" height="179" rx="13" fill="#ffffff" stroke="#bdcfe3"/>
+<text x="61" y="249" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2260a9" font-weight="700" text-anchor="start">01   SETUP → PARAMETERS → ACQUIRE_LOCK</text>
+<text x="61" y="276" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">Hónap kiválasztása és zár</text>
+<text x="61" y="306" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">{"report_month":"2026-01"}</text>
+<text x="61" y="330" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Saját Workflows execution ID: abc-123.</text>
+<text x="61" y="354" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">A zár a közös STAGE és INTER</text>
+<text x="61" y="378" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">munkatáblákat védi a párhuzamos futástól.</text>
+<rect x="944" y="248" width="384" height="145" rx="13" fill="#ffffff" stroke="#badacf"/>
+<text x="961" y="272" font-family="Inter,Arial,sans-serif" font-size="13" fill="#097568" font-weight="700" text-anchor="start">GCS OBJEKTUM</text>
+<text x="961" y="299" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">A futás zárja</text>
+<text x="961" y="329" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">runs/active.lock  →  abc-123</text>
+<text x="961" y="353" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">ifGenerationMatch=0</text>
+<text x="961" y="377" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Foglalt zárnál a második futás leáll.</text>
+<path d="M412 325H944" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<text x="675" y="313" font-family="Inter,Arial,sans-serif" font-size="16" fill="#2260a9" font-weight="600" text-anchor="middle">Létrehozás csak szabad zárnál</text>
+<path d="M227 404V440" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<rect x="44" y="440" width="368" height="154" rx="13" fill="#ffffff" stroke="#bdcfe3"/>
+<text x="61" y="464" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2260a9" font-weight="700" text-anchor="start">02   EXECUTE_IMPORT</text>
+<text x="61" y="491" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">A Workflows indítja a jobot</text>
+<text x="61" y="521" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">REPORT_MONTH=2026-01</text>
+<text x="61" y="545" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">RUN_ID=abc-123</text>
+<text x="61" y="569" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">INPUT_VERSION=""</text>
+<rect x="494" y="440" width="365" height="219" rx="13" fill="#ffffff" stroke="#bdcfe3"/>
+<text x="511" y="464" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2260a9" font-weight="700" text-anchor="start">CLOUD RUN JOB</text>
+<text x="511" y="491" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">Excel beolvasása és szűrése</text>
+<text x="511" y="521" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">vol4-import-janos-wmswm</text>
+<text x="511" y="545" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">A Cloud Run saját futásazonosítója.</text>
+<text x="511" y="569" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Az egész Excelből SHA-256-ot számol.</text>
+<text x="511" y="593" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Ellenőrzi a fejlécet és a havi sorokat.</text>
+<text x="511" y="617" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">A két munkalapból két Parquet készül.</text>
+<text x="511" y="641" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">A végén megírja az átvételi JSON-t.</text>
+<rect x="944" y="430" width="384" height="92" rx="13" fill="#ffffff" stroke="#badacf"/>
+<text x="961" y="454" font-family="Inter,Arial,sans-serif" font-size="13" fill="#097568" font-weight="700" text-anchor="start">BEMENET</text>
+<text x="961" y="481" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">Beérkező Excel</text>
+<text x="961" y="511" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">input/2026_Sales_Data.xlsx</text>
+<rect x="944" y="545" width="384" height="142" rx="13" fill="#ffffff" stroke="#badacf"/>
+<text x="961" y="569" font-family="Inter,Arial,sans-serif" font-size="13" fill="#097568" font-weight="700" text-anchor="start">ARCHÍVUM ÉS RAW</text>
+<text x="961" y="596" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">Verziózott fájlok</text>
+<text x="961" y="626" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">input/processed/&lt;sha256&gt;/…xlsx</text>
+<text x="961" y="650" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">raw/&lt;forrás&gt;/2026-01/&lt;sha256&gt;/</text>
+<text x="961" y="674" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">&lt;forrás&gt;_2026-01.parquet</text>
+<path d="M412 502H494" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<path d="M944 475H859" fill="none" stroke="#097568" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<path d="M859 603H944" fill="none" stroke="#097568" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<path d="M752 659V732H944" fill="none" stroke="#097568" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="827" y="720" font-family="Inter,Arial,sans-serif" font-size="14" fill="#097568" font-weight="600" text-anchor="middle">A Parquet-ek után</text>
+<rect x="44" y="705" width="368" height="149" rx="13" fill="#ffffff" stroke="#bdcfe3"/>
+<text x="61" y="729" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2260a9" font-weight="700" text-anchor="start">03   RECEIPT → VERSION</text>
+<text x="61" y="756" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">A Workflows visszaolvassa</text>
+<text x="61" y="786" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">A connector megvárja az import végét.</text>
+<text x="61" y="810" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">GET runs/abc-123/import.json</text>
+<text x="61" y="834" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">version = imported.body.input_version</text>
+<rect x="944" y="702" width="384" height="161" rx="13" fill="#ffffff" stroke="#badacf"/>
+<text x="961" y="726" font-family="Inter,Arial,sans-serif" font-size="13" fill="#097568" font-weight="700" text-anchor="start">ÁTVÉTELI JSON</text>
+<text x="961" y="753" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">runs/abc-123/import.json</text>
+<text x="961" y="783" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">"report_month": "2026-01"</text>
+<text x="961" y="807" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">"input_version": "&lt;sha256&gt;"</text>
+<text x="961" y="831" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">"rows": {"total_sales": 743,</text>
+<text x="961" y="855" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">         "eligible_sales": 742}</text>
+<path d="M227 594V705" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<text x="239" y="656" font-family="Inter,Arial,sans-serif" font-size="14" fill="#2260a9" font-weight="600" text-anchor="start">Import sikeres</text>
+<path d="M944 788H412" fill="none" stroke="#097568" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<text x="674" y="774" font-family="Inter,Arial,sans-serif" font-size="15" fill="#097568" font-weight="600" text-anchor="middle">A saját execution ID alapján ugyanazt az útvonalat találja meg</text>
+<path d="M227 854V894" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<rect x="44" y="894" width="368" height="237" rx="13" fill="#ffffff" stroke="#bdcfe3"/>
+<text x="61" y="918" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2260a9" font-weight="700" text-anchor="start">04   COMPILE → INVOKE → DECIDE</text>
+<text x="61" y="945" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">Dataform hívása és megvárása</text>
+<text x="61" y="975" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Fordítás a hónappal és a lenyomattal.</text>
+<text x="61" y="999" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">A fordítási eredményből indul a futás.</text>
+<text x="61" y="1023" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Az invocation állapotát 10 másodpercenként</text>
+<text x="61" y="1047" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">kérdezi le, amíg az még fut.</text>
+<text x="61" y="1071" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">SUCCEEDED → execute_export</text>
+<text x="61" y="1095" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">FAILED / CANCELLED → failure_actions</text>
+<rect x="494" y="894" width="365" height="193" rx="13" fill="#ffffff" stroke="#bdcfe3"/>
+<text x="511" y="918" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2260a9" font-weight="700" text-anchor="start">DATAFORM FUTTATÓFIÓK</text>
+<text x="511" y="945" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">BigQuery-rétegek építése</text>
+<text x="511" y="975" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">RAW: a két külső tábla olvasása.</text>
+<text x="511" y="999" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">STAGE: hónap + verzió szerinti szűrés.</text>
+<text x="511" y="1023" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">INTER: párosítás a STAGE-próbák után.</text>
+<text x="511" y="1047" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">GOLD: sikeres egyeztetés után</text>
+<text x="511" y="1071" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">tranzakcióban cseréli a januári sorokat.</text>
+<rect x="944" y="878" width="384" height="97" rx="13" fill="#ffffff" stroke="#badacf"/>
+<text x="961" y="902" font-family="Inter,Arial,sans-serif" font-size="13" fill="#097568" font-weight="700" text-anchor="start">FORRÁS A BUCKETBEN</text>
+<text x="961" y="929" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">A két RAW Parquet</text>
+<text x="961" y="959" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">BigQuery a külső táblákon át olvassa.</text>
+<path d="M412 941H494" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<path d="M494 1048H412" fill="none" stroke="#097568" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<path d="M944 931H859" fill="none" stroke="#097568" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<path d="M859 1065H894V1219H815V1233" fill="none" stroke="#097568" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<rect x="944" y="1001" width="384" height="203" rx="13" fill="#ffffff" stroke="#badacf"/>
+<text x="961" y="1025" font-family="Inter,Arial,sans-serif" font-size="13" fill="#097568" font-weight="700" text-anchor="start">KÉZI IMPORT ÉS ÚJRAFUTTATÁS</text>
+<text x="961" y="1052" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">Hogyan változik az útvonal?</text>
+<text x="961" y="1082" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Kézi jobindításnál RUN_ID híján a</text>
+<text x="961" y="1106" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">CLOUD_RUN_EXECUTION lesz a mappanév.</text>
+<text x="961" y="1130" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Ha a workflow input_version-t is kap,</text>
+<text x="961" y="1154" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">az import az archív Excelt olvassa.</text>
+<text x="961" y="1178" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Új futásnál az import.json útvonala új.</text>
+<rect x="494" y="1098" width="365" height="115" rx="13" fill="#fff5f1" stroke="#ecc6bd"/>
+<text x="511" y="1122" font-family="Inter,Arial,sans-serif" font-size="13" fill="#9b3f36" font-weight="700" text-anchor="start">HIBAÁG   FAILURE_ACTIONS</text>
+<text x="511" y="1149" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">A hibás művelet megjelenik</text>
+<text x="511" y="1179" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Feloldja a zárat, és hibával zárja a futást.</text>
+<text x="511" y="1203" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">A v2 duplikációjánál az export kimarad.</text>
+<path d="M412 1106H466V1142H494" fill="none" stroke="#9b3f36" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#fail)"/>
+<path d="M227 1131V1233" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<text x="241" y="1186" font-family="Inter,Arial,sans-serif" font-size="14" fill="#2260a9" font-weight="700" text-anchor="start">SUCCEEDED</text>
+<rect x="44" y="1233" width="368" height="144" rx="13" fill="#ffffff" stroke="#bdcfe3"/>
+<text x="61" y="1257" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2260a9" font-weight="700" text-anchor="start">05   EXECUTE_EXPORT</text>
+<text x="61" y="1284" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">A Workflows indítja az exportot</text>
+<text x="61" y="1314" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">REPORT_MONTH=2026-01</text>
+<text x="61" y="1338" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">INPUT_VERSION=&lt;sha256&gt;</text>
+<text x="61" y="1362" font-family="Menlo,Consolas,monospace" font-size="14" fill="#2260a9" font-weight="500" text-anchor="start">RUN_ID=abc-123</text>
+<rect x="494" y="1233" width="365" height="144" rx="13" fill="#ffffff" stroke="#bdcfe3"/>
+<text x="511" y="1257" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2260a9" font-weight="700" text-anchor="start">CLOUD RUN JOB</text>
+<text x="511" y="1284" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">A két riport elkészítése</text>
+<text x="511" y="1314" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Ugyanaz a hónap és verzió szűri</text>
+<text x="511" y="1338" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">a GOLD és az INTER adatait.</text>
+<text x="511" y="1362" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Mindkét fájlt feltölti, majd végez.</text>
+<rect x="944" y="1233" width="384" height="144" rx="13" fill="#ffffff" stroke="#badacf"/>
+<text x="961" y="1257" font-family="Inter,Arial,sans-serif" font-size="13" fill="#097568" font-weight="700" text-anchor="start">VERZIÓZOTT KIMENET</text>
+<text x="961" y="1284" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">Excel és vezetői HTML</text>
+<text x="961" y="1314" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">reports/2026-01/&lt;sha256&gt;/</text>
+<text x="961" y="1338" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">sales_report_2026-01.xlsx</text>
+<text x="961" y="1362" font-family="Menlo,Consolas,monospace" font-size="14" fill="#097568" font-weight="500" text-anchor="start">sales_report_2026-01.html</text>
+<path d="M412 1292H494" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<path d="M859 1292H944" fill="none" stroke="#097568" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#data)"/>
+<path d="M227 1377V1413" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<rect x="44" y="1413" width="368" height="140" rx="13" fill="#ffffff" stroke="#bdcfe3"/>
+<text x="61" y="1437" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2260a9" font-weight="700" text-anchor="start">06   RELEASE_SUCCESS → FINISHED</text>
+<text x="61" y="1464" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">Eredmény a konzolon</text>
+<text x="61" y="1494" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Sikeres export után törli a saját zárát.</text>
+<text x="61" y="1518" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">Visszaadja a verziót, sorszámokat,</text>
+<text x="61" y="1542" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">a Dataform-futást és a riportútvonalat.</text>
+<path d="M412 1455H944" fill="none" stroke="#2260a9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#call)"/>
+<text x="675" y="1442" font-family="Inter,Arial,sans-serif" font-size="15" fill="#2260a9" font-weight="600" text-anchor="middle">A zár törlése a létrehozáskor kapott GCS-generációval</text>
+<rect x="944" y="1413" width="384" height="121" rx="13" fill="#ffffff" stroke="#badacf"/>
+<text x="961" y="1437" font-family="Inter,Arial,sans-serif" font-size="13" fill="#097568" font-weight="700" text-anchor="start">GCS FELTÉTELES TÖRLÉS</text>
+<text x="961" y="1464" font-family="Inter,Arial,sans-serif" font-size="22" fill="#17324f" font-weight="700" text-anchor="start">A zár felszabadul</text>
+<text x="961" y="1494" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">A következő workflow-futás</text>
+<text x="961" y="1518" font-family="Inter,Arial,sans-serif" font-size="17" fill="#48647d" font-weight="400" text-anchor="start">most már lefoglalhatja.</text>
+<rect x="33" y="1577" width="1308" height="49" rx="10" fill="#dfeaf7" stroke="none"/>
+<text x="51" y="1608" font-family="Inter,Arial,sans-serif" font-size="16" fill="#2260a9" font-weight="700" text-anchor="start">Futásazonosító</text>
+<text x="182" y="1608" font-family="Inter,Arial,sans-serif" font-size="16" fill="#17324f" font-weight="400" text-anchor="start">indításonként új</text>
+<text x="374" y="1608" font-family="Inter,Arial,sans-serif" font-size="16" fill="#097568" font-weight="700" text-anchor="start">Fájlverzió</text>
+<text x="468" y="1608" font-family="Inter,Arial,sans-serif" font-size="16" fill="#17324f" font-weight="400" text-anchor="start">az Excel SHA-256 lenyomata, azonos fájlnál azonos</text>
+<text x="996" y="1608" font-family="Inter,Arial,sans-serif" font-size="15" fill="#48647d" font-weight="400" text-anchor="start">Az ábrán az azonosítók példák.</text>
+</svg>

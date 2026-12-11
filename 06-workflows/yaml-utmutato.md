@@ -2,6 +2,8 @@
 
 A [monthly.yaml](monthly.yaml) azt írja le, milyen sorrendben hívja meg a Workflows az importert, a Dataformot és az exportert. A **deploy** telepíti ezt a leírást. Az **Execute** egy konkrét futást indít belőle, saját bemenettel és futásazonosítóval.
 
+[A januári Workflows-futás ábrája](workflows-januari-futas.svg) együtt mutatja a vezérlőhívásokat, a fájlokat és az átadott értékeket.
+
 ## Első olvasás: kövesd a januárt
 
 A konzolban ezt adod meg indításkor:
